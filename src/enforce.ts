@@ -6,7 +6,7 @@
  */
 import { decideOnDone, findStatusChange, type ChangelogItem } from './domain/enforcement';
 import { addComment, asApp, doTransition, getIssueStatus, getTransitions } from './jira';
-import { getSettings, getSignOffRecord } from './storage';
+import { getLedgerEntry, getSettings } from './storage';
 
 interface IssueUpdatedEvent {
   issue?: { id?: string; key?: string; fields?: { updated?: string } };
@@ -31,7 +31,7 @@ export async function run(event: IssueUpdatedEvent): Promise<void> {
   if (now.projectKey !== settings.closeProjectKey) return;
   if (now.statusCategory !== 'done' || now.statusId !== change.toId) return;
 
-  const record = await getSignOffRecord(issueId);
+  const record = await getLedgerEntry(issueId);
   const decision = decideOnDone({ change, record, movedBy: event.atlassianId });
   const updated = event.issue?.fields?.updated;
   const eventLagMs = updated ? receivedAt - Date.parse(updated) : null;

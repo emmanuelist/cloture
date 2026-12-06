@@ -4,6 +4,8 @@
  * for, asApp only for Cloture's own enforcement.
  */
 import api, { route, type Route } from '@forge/api';
+import type { CloseTask } from './domain/close';
+import { isIsoDate } from './domain/workdays';
 
 type Requester = { requestJira: (url: Route, init?: RequestInit) => Promise<Response> };
 export const asApp = (): Requester => api.asApp() as unknown as Requester;
@@ -69,7 +71,108 @@ export async function getIssueStatus(who: Requester, issueIdOrKey: string): Prom
 export interface Transition {
   id: string;
   name: string;
-  to: { id: string; name: string };
+  to: { id: string; name: string; statusCategory?: { key: string } };
+}
+
+/** Fields Cloture reads for every close task. */
+const TASK_FIELDS = ['summary', 'duedate', 'status', 'labels', 'issuelinks', 'project'];
+
+interface RawIssue {
+  id: string;
+  key: string;
+  fields: {
+    summary?: string;
+    duedate?: string | null;
+    status?: { id: string; name: string; statusCategory?: { key: string } };
+    labels?: string[];
+    project?: { key: string };
+    issuelinks?: Array<{
+      type?: { name?: string; inward?: string; outward?: string };
+      inwardIssue?: { id: string };
+      outwardIssue?: { id: string };
+    }>;
+  };
+}
+
+export interface JiraTask extends CloseTask {
+  projectKey: string;
+}
+
+const ENTITY_LABEL = /^entity-([A-Za-z0-9]{1,8})$/;
+const isBlocksType = (t: { name?: string; outward?: string } | undefined) =>
+  t?.name === 'Blocks' || t?.outward?.toLowerCase() === 'blocks';
+
+/** Jira's issue as a close task. On issue X, a Blocks link carrying `inwardIssue: Y` reads "X is blocked by Y". */
+export function toTask(raw: RawIssue): JiraTask {
+  const f = raw.fields;
+  const entity = f.labels?.map((l) => ENTITY_LABEL.exec(l)?.[1]).find((e) => e !== undefined) ?? null;
+  return {
+    id: raw.id,
+    key: raw.key,
+    projectKey: f.project?.key ?? '',
+    summary: f.summary ?? raw.key,
+    dueDate: f.duedate && isIsoDate(f.duedate) ? f.duedate : null,
+    statusName: f.status?.name ?? '',
+    statusCategory: f.status?.statusCategory?.key ?? '',
+    blockedBy: (f.issuelinks ?? []).filter((l) => isBlocksType(l.type) && l.inwardIssue).map((l) => l.inwardIssue?.id ?? ''),
+    entity: entity ? entity.toUpperCase() : null,
+  };
+}
+
+export async function getTask(who: Requester, issueIdOrKey: string): Promise<JiraTask> {
+  const params = new URLSearchParams({ fields: TASK_FIELDS.join(',') });
+  return toTask(await send<RawIssue>(who, route`/rest/api/3/issue/${issueIdOrKey}?${params}`));
+}
+
+/** Every task in the close project, following Jira's page tokens. */
+export async function searchTasks(who: Requester, projectKey: string): Promise<JiraTask[]> {
+  const out: JiraTask[] = [];
+  let nextPageToken: string | undefined;
+  for (let page = 0; page < 20; page++) {
+    const r = await send<{ issues: RawIssue[]; nextPageToken?: string }>(who, route`/rest/api/3/search/jql`, {
+      method: 'POST',
+      body: JSON.stringify({
+        jql: `project = "${projectKey}" ORDER BY duedate ASC, key ASC`,
+        fields: TASK_FIELDS,
+        maxResults: 100,
+        ...(nextPageToken ? { nextPageToken } : {}),
+      }),
+    });
+    out.push(...r.issues.map(toTask));
+    if (!r.nextPageToken) break;
+    nextPageToken = r.nextPageToken;
+  }
+  return out;
+}
+
+/** Whether the caller holds each permission on one issue. */
+export async function myIssuePermissions(
+  who: Requester,
+  issueId: string,
+  permissions: readonly string[],
+): Promise<Record<string, boolean>> {
+  const params = new URLSearchParams({ issueId, permissions: permissions.join(',') });
+  const r = await send<{ permissions: Record<string, { havePermission: boolean }> }>(
+    who,
+    route`/rest/api/3/mypermissions?${params}`,
+  );
+  return Object.fromEntries(permissions.map((p) => [p, r.permissions[p]?.havePermission === true]));
+}
+
+/** Display names for account ids; unknown ids are left out. */
+export async function getDisplayNames(who: Requester, accountIds: readonly string[]): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  const unique = [...new Set(accountIds)];
+  for (let i = 0; i < unique.length; i += 50) {
+    const params = new URLSearchParams();
+    for (const id of unique.slice(i, i + 50)) params.append('accountId', id);
+    const r = await send<{ values: Array<{ accountId: string; displayName: string }> }>(
+      who,
+      route`/rest/api/3/user/bulk?${params}`,
+    );
+    for (const u of r.values) names.set(u.accountId, u.displayName);
+  }
+  return names;
 }
 
 export async function getTransitions(who: Requester, issueIdOrKey: string): Promise<Transition[]> {
