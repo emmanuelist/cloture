@@ -1,0 +1,13 @@
+/* Placeholder until the design direction is locked (M0). Jira tokens only. */
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  font-family: var(--ds-font-family-body, system-ui, sans-serif);
+  color: var(--ds-text, #172b4d);
+  background: var(--ds-surface, #fff);
+}
+.shell {
+  padding: var(--ds-space-300, 24px);
+}

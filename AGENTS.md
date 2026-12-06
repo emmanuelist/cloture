@@ -30,8 +30,9 @@ docs/               STATE, PLAN, DECISIONS, EVIDENCE, CONTEXT (see the protocol 
 internal/           research, thesis, strategy (gitignored, never commit)
 ```
 Run everything from the root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-`npm run gate` (all four). Forge CLI on this machine: `~/.local/atlassian-forge/aforge`
-(plain `forge` on PATH is a different tool).
+`npm run gate` (all of them, then `forge lint`). The Forge CLI is a devDependency: use `npx forge …`
+or the npm scripts, with Node 24 first on PATH (`PATH=/opt/homebrew/opt/node@24/bin:$PATH`).
+Plain `forge` on this machine's PATH is a different tool.
 
 ## Pinned versions
 Looked up on 2026-12-06 with `npm view`, never from memory. Re-check before any upgrade.

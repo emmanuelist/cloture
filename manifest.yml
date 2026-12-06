@@ -1,0 +1,23 @@
+modules:
+  jira:globalPage:
+    - key: cloture-close
+      title: Cloture
+      resource: close
+      layout: blank
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: close
+    path: static/close/build
+permissions:
+  scopes:
+    - read:jira-user
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/cdcc1651-a49d-4b0e-bce0-ce97bf5926bf

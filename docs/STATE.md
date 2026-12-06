@@ -1,26 +1,27 @@
 # State
-_Last verified: 2026-12-06 14:50 UTC at (first commit)_
+_Last verified: 2026-12-06 15:05 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-08T03:29Z) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** Register Forge app `cloture`, scaffold Custom UI + gate, deploy to production (M0 item 2)
+**Next action:** Spike risk #1: Forge trigger reverts a move to Done without a valid sign-off; measure delay (M0 item 3)
 **Blocked on:** nothing
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
 |---|---|---|
-| Rovo agent + GET/UPDATE actions on Jira (spike app) | 14 runs by hand against Jira | E-001, E-002 |
-| Install from public link on a fresh Jira Free site (spike app) | installed and used it | E-003 |
-| Cloture itself | nothing built yet | — |
+| Gate: eslint (0 warnings), typecheck, 10 domain tests, Vite build, forge lint | `npm run gate` on Node 24, exit 0 | this commit |
+| Cloture page on the dev site from a production deploy, live Jira read via resolver | loaded it in the browser | E-005 |
+| Sign-off rule (preparer refused, not prepared, deps open, double sign-off) as pure functions | 10 unit tests | `src/domain/signoff.test.ts` |
+| Rovo agent + actions, clean-site install (spike app, not Cloture) | spike runs | E-001…E-003 |
 
 ## Deployed
-| What | Network or environment | Address / URL | Last checked |
+| What | Environment | Where | Last checked |
 |---|---|---|---|
-| Spike app (throwaway, not Cloture) | Forge production + development | internal/ | 2026-12-06 |
+| Cloture v2.0.0 (hello page) | Forge production, dev site | internal/ENV.md | 2026-12-06 15:00 UTC |
 
 ## Broken or unverified
-- Enforcement in plain Jira (Forge trigger reverting a self-sign-off) — unverified, M0 risk #1
-- Custom UI keeping "Runs on Atlassian" eligibility — unverified (D-004)
+- Plain-Jira enforcement (trigger revert) — unverified; docs say events can take up to 3 min (M0 risk #1)
+- CI on GitHub — first run pending after this push
 
 ## Claims not yet verified
 - C-1, C-2, C-3 — see docs/EVIDENCE.md

@@ -26,7 +26,7 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** Design is 20% of judging, and the signature component (a workday calendar with workpaper-style sign-off stamps and a drawn critical path) needs layout and drawing control. UI Kit renders only Atlassian's own components.
 **Decision:** The global page is Custom UI: a static React bundle hosted by Forge, styled with `@atlaskit/tokens` so it matches Jira light and dark, plus Cloture's own semantic tokens.
 **Alternatives:** UI Kit (used in the spike): faster and native-looking, but it can't draw the calendar or the stamp. Rejected on what the product has to show.
-**Consequences:** We own accessibility and theming. Must confirm the app stays eligible for "Runs on Atlassian" with Custom UI (no egress, no remote) before relying on that line in copy.
+**Consequences:** We own accessibility and theming. Must confirm the app stays eligible for "Runs on Atlassian" with Custom UI (no egress, no remote) before relying on that line in copy. (Confirmed for v2.0.0 by the deploy output, E-005; re-check on the final build.)
 **Evidence:** spike page (UI Kit) screenshots, internal.
 
 ## D-005 · Sign-off ledger lives in Forge storage, not in Jira fields · 2026-12-06 · accepted
