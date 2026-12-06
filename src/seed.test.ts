@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_TASKS } from './domain/sample';
+import { planSample, SAMPLE_TASKS } from './domain/sample';
 import { seedSampleClose, type SeedDeps } from './seed';
 
 const END = '2026-11-30';
@@ -45,6 +45,32 @@ describe('seedSampleClose', () => {
   it('refuses to run twice', async () => {
     const j = fakeJira({ keysWithLabel: async () => [{ key: 'CLOSE-1', summary: 'x' }] });
     expect(await seedSampleClose(j.deps, 'CLOSE', END)).toMatchObject({ ok: false, message: expect.stringContaining('already has the sample close') });
+  });
+
+  it('finishes an interrupted run: adds only the links Jira does not have, creates nothing', async () => {
+    const plan = planSample(END);
+    const keyOf = (ref: string) => `MEC-${plan.findIndex((t) => t.ref === ref) + 1}`;
+    const first = plan.find((t) => t.blockedBy.length > 0);
+    const firstBlocker = first?.blockedBy[0] ?? '';
+    const already = `${keyOf(firstBlocker)}>${keyOf(first?.ref ?? '')}`;
+    const existing = plan.map((t) => ({ key: keyOf(t.ref), summary: t.summary, blockedBy: t === first ? [keyOf(firstBlocker)] : [] }));
+    let created = 0;
+    const j = fakeJira({ keysWithLabel: async () => existing, bulkCreate: async () => ((created++), { issues: [], errors: [] }) });
+    const r = await seedSampleClose(j.deps, 'MEC', END);
+    const total = plan.reduce((n, t) => n + t.blockedBy.length, 0);
+    expect(r).toMatchObject({ ok: true, links: total - 1 });
+    expect(created).toBe(0);
+    expect(j.links).not.toContain(already);
+    expect(j.links).toHaveLength(total - 1);
+  });
+
+  it('still refuses when every sample task and link already exists', async () => {
+    const plan = planSample(END);
+    const keyOf = (ref: string) => `MEC-${plan.findIndex((t) => t.ref === ref) + 1}`;
+    const existing = plan.map((t) => ({ key: keyOf(t.ref), summary: t.summary, blockedBy: t.blockedBy.map(keyOf) }));
+    const j = fakeJira({ keysWithLabel: async () => existing });
+    expect(await seedSampleClose(j.deps, 'MEC', END)).toMatchObject({ ok: false, message: expect.stringContaining('already has the sample close') });
+    expect(j.links).toHaveLength(0);
   });
 
   it('says which field is missing from the create screen instead of failing in Jira', async () => {

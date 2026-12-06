@@ -40,8 +40,9 @@ async function send<T>(who: Requester, path: Route, init: RequestInit = {}): Pro
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init.headers },
   });
   if (!res.ok) throw new JiraError(res.status, path.value, (await res.text()).slice(0, 300));
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  // Some writes answer 201 with an empty body (POST /issueLink, seen live): read text, parse only if there is any.
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export interface IssueStatus {
@@ -89,8 +90,8 @@ interface RawIssue {
     project?: { key: string };
     issuelinks?: Array<{
       type?: { name?: string; inward?: string; outward?: string };
-      inwardIssue?: { id: string };
-      outwardIssue?: { id: string };
+      inwardIssue?: { id: string; key?: string };
+      outwardIssue?: { id: string; key?: string };
     }>;
   };
 }
@@ -269,11 +270,19 @@ export async function linkBlocks(who: Requester, linkTypeId: string, blockerKey:
   });
 }
 
-/** Keys of tasks in a project carrying a label. */
-export async function keysWithLabel(who: Requester, projectKey: string, label: string): Promise<Array<{ key: string; summary: string }>> {
-  const r = await send<{ issues: Array<{ key: string; fields: { summary?: string } }> }>(who, route`/rest/api/3/search/jql`, {
+/** Tasks in a project carrying a label, with the keys of the tasks that block each one. */
+export async function keysWithLabel(
+  who: Requester,
+  projectKey: string,
+  label: string,
+): Promise<Array<{ key: string; summary: string; blockedBy: string[] }>> {
+  const r = await send<{ issues: RawIssue[] }>(who, route`/rest/api/3/search/jql`, {
     method: 'POST',
-    body: JSON.stringify({ jql: `project = "${projectKey}" AND labels = "${label}"`, fields: ['summary'], maxResults: 100 }),
+    body: JSON.stringify({ jql: `project = "${projectKey}" AND labels = "${label}"`, fields: ['summary', 'issuelinks'], maxResults: 100 }),
   });
-  return r.issues.map((i) => ({ key: i.key, summary: i.fields.summary ?? '' }));
+  return r.issues.map((i) => ({
+    key: i.key,
+    summary: i.fields.summary ?? '',
+    blockedBy: (i.fields.issuelinks ?? []).filter((l) => isBlocksType(l.type) && l.inwardIssue?.key).map((l) => l.inwardIssue?.key ?? ''),
+  }));
 }

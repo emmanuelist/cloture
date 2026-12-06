@@ -2,7 +2,9 @@
  * "Set up a sample close": creates the sample close as real Jira tasks in the
  * close project, as the signed-in project admin. It reads the issue type and
  * link type from the site rather than assuming them, refuses to run twice,
- * and returns the tasks as Jira lists them afterwards.
+ * and returns the tasks as Jira lists them afterwards. If an earlier run
+ * created every task but stopped before linking them all, running it again
+ * adds only the missing links.
  */
 import type { SeedResult } from './domain/contract';
 import { planSample, SAMPLE_LABEL } from './domain/sample';
@@ -12,7 +14,7 @@ import type { BulkCreateResult, IssueTypeRef, LinkTypeRef } from './jira';
 export type { SeedResult } from './domain/contract';
 
 export interface SeedDeps {
-  keysWithLabel: (projectKey: string, label: string) => Promise<Array<{ key: string; summary: string }>>;
+  keysWithLabel: (projectKey: string, label: string) => Promise<Array<{ key: string; summary: string; blockedBy?: string[] }>>;
   issueTypes: (projectKey: string) => Promise<IssueTypeRef[]>;
   createFields: (projectKey: string, issueTypeId: string) => Promise<string[]>;
   bulkCreate: (issues: Array<{ fields: Record<string, unknown> }>) => Promise<BulkCreateResult>;
@@ -23,8 +25,14 @@ export interface SeedDeps {
 const fail = (message: string): SeedResult => ({ ok: false, message });
 
 export async function seedSampleClose(deps: SeedDeps, projectKey: string, periodEnd: IsoDate): Promise<SeedResult> {
+  const plan = planSample(periodEnd);
   const existing = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
   if (existing.length > 0) {
+    const complete = plan.every((t) => existing.some((e) => e.summary === t.summary));
+    if (complete) {
+      const done = await linkPlan(deps, plan, existing);
+      if (done.links > 0) return { ok: true, created: [], links: done.links, notes: [...done.notes, 'Finished linking the sample tasks an earlier run created.'] };
+    }
     return fail(`${projectKey} already has the sample close (${existing.length} tasks labelled ${SAMPLE_LABEL}).`);
   }
 
@@ -39,7 +47,6 @@ export async function seedSampleClose(deps: SeedDeps, projectKey: string, period
     return fail(`${projectKey}'s ${type.name} create screen has no ${names} field. Add it in the project settings, then try again.`);
   }
 
-  const plan = planSample(periodEnd);
   const result = await deps.bulkCreate(
     plan.map((t) => ({
       fields: {
@@ -59,25 +66,34 @@ export async function seedSampleClose(deps: SeedDeps, projectKey: string, period
 
   // Map each planned task to its Jira key by summary, from Jira's own listing.
   const listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
+  const { links, notes } = await linkPlan(deps, plan, listed);
+  return { ok: true, created: listed.map((i) => i.key), links, notes };
+}
+
+/** Add each planned "blocks" link that Jira doesn't already have. */
+async function linkPlan(
+  deps: SeedDeps,
+  plan: ReturnType<typeof planSample>,
+  listed: Array<{ key: string; summary: string; blockedBy?: string[] }>,
+): Promise<{ links: number; notes: string[] }> {
   const keyOf = new Map(listed.map((i) => [i.summary, i.key]));
+  const has = new Set(listed.flatMap((i) => (i.blockedBy ?? []).map((b) => `${b}>${i.key}`)));
   const refKey = new Map(plan.map((t) => [t.ref, keyOf.get(t.summary)]));
 
-  const notes: string[] = [];
   const blocks = (await deps.linkTypes()).find((l) => l.name === 'Blocks' || l.outward.toLowerCase() === 'blocks');
+  if (!blocks) return { links: 0, notes: ['This site has no "Blocks" link type, so the sample tasks have no dependencies.'] };
+
+  const pairs = plan
+    .flatMap((t) => t.blockedBy.map((b) => [refKey.get(b), refKey.get(t.ref)] as const))
+    .filter((p): p is readonly [string, string] => Boolean(p[0] && p[1]) && !has.has(`${p[0]}>${p[1]}`));
   let links = 0;
-  if (!blocks) {
-    notes.push('This site has no "Blocks" link type, so the sample tasks have no dependencies.');
-  } else {
-    const pairs = plan.flatMap((t) => t.blockedBy.map((b) => [refKey.get(b), refKey.get(t.ref)] as const));
-    for (let i = 0; i < pairs.length; i += 4) {
-      await Promise.all(
-        pairs.slice(i, i + 4).map(async ([blocker, blocked]) => {
-          if (!blocker || !blocked) return;
-          await deps.linkBlocks(blocks.id, blocker, blocked);
-          links++;
-        }),
-      );
-    }
+  for (let i = 0; i < pairs.length; i += 4) {
+    await Promise.all(
+      pairs.slice(i, i + 4).map(async ([blocker, blocked]) => {
+        await deps.linkBlocks(blocks.id, blocker, blocked);
+        links++;
+      }),
+    );
   }
-  return { ok: true, created: listed.map((i) => i.key), links, notes };
+  return { links, notes: [] };
 }

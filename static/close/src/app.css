@@ -252,6 +252,7 @@ a {
   min-width: 0;
 }
 .nwd {
+  overflow-wrap: anywhere;
   font-family: var(--font-key);
   font-size: 0.8125rem;
   color: var(--close-field-muted);
@@ -631,12 +632,14 @@ main {
     min-width: 0;
   }
   .nodes {
-    grid-template-columns: 1.25fr repeat(3, 1fr);
-    gap: 1rem;
+    /* minmax(0, …): a column may shrink below its longest line, so text wraps instead of running into the next node. */
+    grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
     align-items: start;
   }
   .node {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     grid-template-rows: 6.5rem auto;
     padding: 0;
     align-content: start;
@@ -788,4 +791,10 @@ main {
   .state-page {
     padding: 3rem 2.5rem;
   }
+}
+
+/* The front action sits in a narrow chain column on desktop: let its label wrap rather than overflow. */
+.front .btn {
+  white-space: normal;
+  text-align: start;
 }
