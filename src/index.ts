@@ -5,15 +5,22 @@ import { previousMonthEnd } from './domain/workdays';
 import {
   asUser,
   canAdministerProject,
+  bulkCreateIssues,
   doTransition,
+  getCreateFieldIds,
+  getCreateIssueTypes,
   getDisplayNames,
+  getLinkTypes,
   getProjectName,
   getTask,
   getTransitions,
   JiraError,
+  keysWithLabel,
+  linkBlocks,
   myIssuePermissions,
   searchTasks,
 } from './jira';
+import { seedSampleClose, type SeedResult } from './seed';
 import { prepare, signOff, type ActionResult, type LedgerDeps } from './ledger';
 import { getLedger, getSettings, recordRefusal, recordStep, saveSettings } from './storage';
 
@@ -76,7 +83,8 @@ resolver.define('saveCloseProject', async ({ payload }: { payload: { projectKey?
   if (!(await canAdministerProject(asUser(), key))) {
     return { ok: false, message: `Only an administrator of ${key} can make it the close project.` };
   }
-  const saved = await saveSettings({ closeProjectKey: key });
+  const previous = await getSettings();
+  const saved = await saveSettings(previous?.closeProjectKey === key ? previous : { closeProjectKey: key });
   return { ok: true, project: { key: saved.closeProjectKey, name } };
 });
 
@@ -160,5 +168,31 @@ resolver.define(
   async ({ payload }: { payload: { issueKey?: unknown } }): Promise<ActionResult> =>
     signOff(await ledgerDeps(), keyOf(payload)),
 );
+
+/** "Set up a sample close": project admins only, into the configured close project. */
+resolver.define('seedSampleClose', async (): Promise<SeedResult> => {
+  const settings = await getSettings();
+  if (!settings) return { ok: false, message: 'Choose the close project first.' };
+  const key = settings.closeProjectKey;
+  if (!(await canAdministerProject(asUser(), key))) {
+    return { ok: false, message: `Only an administrator of ${key} can add the sample close.` };
+  }
+  const periodEnd = settings.periodEnd ?? previousMonthEnd(today());
+  const u = asUser();
+  const result = await seedSampleClose(
+    {
+      keysWithLabel: (p, l) => keysWithLabel(u, p, l),
+      issueTypes: (p) => getCreateIssueTypes(u, p),
+      createFields: (p, t) => getCreateFieldIds(u, p, t),
+      bulkCreate: (issues) => bulkCreateIssues(u, issues),
+      linkTypes: () => getLinkTypes(u),
+      linkBlocks: (t, a, b) => linkBlocks(u, t, a, b),
+    },
+    key,
+    periodEnd,
+  );
+  if (result.ok) await saveSettings({ ...settings, periodEnd });
+  return result;
+});
 
 export const handler = resolver.getDefinitions();

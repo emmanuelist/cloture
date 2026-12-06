@@ -7,7 +7,7 @@ import api, { route, type Route } from '@forge/api';
 import type { CloseTask } from './domain/close';
 import { isIsoDate } from './domain/workdays';
 
-type Requester = { requestJira: (url: Route, init?: RequestInit) => Promise<Response> };
+export type Requester = { requestJira: (url: Route, init?: RequestInit) => Promise<Response> };
 export const asApp = (): Requester => api.asApp() as unknown as Requester;
 export const asUser = (): Requester => api.asUser() as unknown as Requester;
 
@@ -210,4 +210,68 @@ export async function canAdministerProject(who: Requester, projectKey: string): 
   return (
     r.permissions['ADMINISTER_PROJECTS']?.havePermission === true || r.permissions['ADMINISTER']?.havePermission === true
   );
+}
+
+export interface IssueTypeRef {
+  id: string;
+  name: string;
+  subtask: boolean;
+}
+
+/** Issue types the caller can create in a project. */
+export async function getCreateIssueTypes(who: Requester, projectKey: string): Promise<IssueTypeRef[]> {
+  const r = await send<{ issueTypes?: IssueTypeRef[] }>(who, route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
+  return r.issueTypes ?? [];
+}
+
+/** Field ids on the create screen for one issue type. */
+export async function getCreateFieldIds(who: Requester, projectKey: string, issueTypeId: string): Promise<string[]> {
+  const params = new URLSearchParams({ maxResults: '200' });
+  const r = await send<{ fields?: Array<{ fieldId: string }> }>(
+    who,
+    route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes/${issueTypeId}?${params}`,
+  );
+  return (r.fields ?? []).map((f) => f.fieldId);
+}
+
+export interface BulkCreateResult {
+  issues: Array<{ id: string; key: string }>;
+  errors: Array<{ failedElementNumber?: number; elementErrors?: { errors?: Record<string, string>; errorMessages?: string[] } }>;
+}
+
+export async function bulkCreateIssues(who: Requester, issueUpdates: Array<{ fields: Record<string, unknown> }>): Promise<BulkCreateResult> {
+  const r = await send<Partial<BulkCreateResult>>(who, route`/rest/api/3/issue/bulk`, {
+    method: 'POST',
+    body: JSON.stringify({ issueUpdates }),
+  });
+  return { issues: r.issues ?? [], errors: r.errors ?? [] };
+}
+
+export interface LinkTypeRef {
+  id: string;
+  name: string;
+  inward: string;
+  outward: string;
+}
+
+export async function getLinkTypes(who: Requester): Promise<LinkTypeRef[]> {
+  const r = await send<{ issueLinkTypes?: LinkTypeRef[] }>(who, route`/rest/api/3/issueLinkType`);
+  return r.issueLinkTypes ?? [];
+}
+
+/** Record "blocker blocks blocked". The issue that performs the outward verb goes in inwardIssue (CONTEXT trap 1). */
+export async function linkBlocks(who: Requester, linkTypeId: string, blockerKey: string, blockedKey: string): Promise<void> {
+  await send<unknown>(who, route`/rest/api/3/issueLink`, {
+    method: 'POST',
+    body: JSON.stringify({ type: { id: linkTypeId }, inwardIssue: { key: blockerKey }, outwardIssue: { key: blockedKey } }),
+  });
+}
+
+/** Keys of tasks in a project carrying a label. */
+export async function keysWithLabel(who: Requester, projectKey: string, label: string): Promise<Array<{ key: string; summary: string }>> {
+  const r = await send<{ issues: Array<{ key: string; fields: { summary?: string } }> }>(who, route`/rest/api/3/search/jql`, {
+    method: 'POST',
+    body: JSON.stringify({ jql: `project = "${projectKey}" AND labels = "${label}"`, fields: ['summary'], maxResults: 100 }),
+  });
+  return r.issues.map((i) => ({ key: i.key, summary: i.fields.summary ?? '' }));
 }
