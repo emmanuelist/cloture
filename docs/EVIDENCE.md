@@ -1,0 +1,21 @@
+# Evidence
+Every public claim, and the proof behind it. Proofs are append-only. Claims are re-checked
+against live state before anything is published.
+
+## Claims
+| # | Claim (verbatim) | Appears in | Proof | Status | Checked |
+|---|---|---|---|---|---|
+| C-1 | Month-end close in Jira, where nobody signs off their own work. | README h1, repo description, form, video close (planned) | — | unverified | — |
+| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | — | unverified | — |
+| C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-001 is a spike-app eval, not the product | unverified | — |
+
+## Proofs
+Proofs E-001…E-004 come from the feasibility spike (a throwaway app, not Cloture). They prove the
+platform can do it, not that Cloture does.
+
+| # | Date | Claim | Proof | Commit |
+|---|---|---|---|---|
+| E-001 | 2026-12-06 | A Rovo agent with a GET action answered 10/10 close-blocker questions correctly (0 invented tasks, 11–18 s) once the action was scoped to the close project | `docs/evidence/E-001-spike-rovo-eval.md` | spike (not in repo) |
+| E-002 | 2026-12-06 | A Rovo UPDATE action shows Rovo's own Confirm/Cancel card, refused a self-approval (status verified unchanged), and completed an approval by a different person (status verified in Jira) | `docs/evidence/E-001-spike-rovo-eval.md` § approve-task | spike |
+| E-003 | 2026-12-06 | The app installs from the public install link on a brand-new Jira Free site in ~40 s; first-run gaps recorded | `docs/evidence/E-003-clean-site-install.md` | spike |
+| E-004 | 2026-12-06 | Jira rejects setting reporter on the Financial close template project (400 "Field 'reporter' cannot be set") | `docs/evidence/E-001-spike-rovo-eval.md` § traps | spike |

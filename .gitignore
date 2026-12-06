@@ -1,0 +1,16 @@
+# strategy, research, prior spike, separate repos, tool scratch
+internal/
+spike/
+legal/
+.playwright-mcp/
+
+# secrets
+.env*
+!.env.example
+
+# build output and deps
+node_modules/
+dist/
+static/*/build/
+coverage/
+.DS_Store

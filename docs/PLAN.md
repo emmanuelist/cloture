@@ -1,0 +1,40 @@
+# Plan
+Build window: 2026-10-27T16:00Z → 2026-12-22T20:00Z
+Started: 2026-12-06T12:19Z
+Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT). Buffer: 10% of the window, at least 2 hours and at most 24. Freeze: 80% of the window, or 48 hours before the deadline, whichever is later.
+
+| # | Milestone | When | Exit criteria (a stranger could check these) | Due | Status |
+|---|---|---|---|---|---|
+| M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; Forge app `cloture` deployed to production and installed on a site, gate green; enforcement trigger spiked (risk #1); design direction locked before any UI code: the best interfaces in the category captured into `internal/design/bar/`, `impeccable shape` run, three concepts, one chosen by screenshot | 2026-12-08T03:29Z | in progress |
+| M1 | Walking skeleton | 40% | On the deployed app: first-run setup picks or creates the close project; seeding creates a real close in Jira; the page reads it back; one task goes prepared → signed off through the ledger and the Jira status follows; the signature component (workday calendar + stamp) renders real data, chosen from three variants | 2026-12-13T00:59Z | |
+| M2 | Core claim | 65% | The thesis end to end with real data: self-sign-off refused in the page, refused through Rovo, and reverted in plain Jira; dependency order enforced; Rovo answers "what's blocking Day 3" from the computed critical path (eval re-run, pass rate recorded) | 2026-12-17T02:54Z | |
+| M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; first screen beats the best reference with logos masked; empty, loading, error, no-Rovo and long-content states rendered at 375 and 1440 | 2026-12-18T18:04Z | |
+| M4 | Proof surface | freeze | README proof section; every claim has a verified row in the claims table; clean-site install re-run on the final build; demo video recorded on the finished UI; benchmark run | 2026-12-20T20:00Z | |
+| M5 | Submitted | deadline − buffer | Devpost form submitted with the verbatim thesis, install link and setup steps; preflight passed | 2026-12-21T20:00Z | |
+
+## Work items (sprint profile)
+### M0 · Rigged
+- [x] D-001 recorded; riskiest dependency spiked — E-001, E-002, E-003
+- [ ] Register Forge app `cloture`; scaffold Custom UI (React + Vite + TS) with a backend resolver; gate scripts (lint incl. `forge lint`, typecheck, vitest, build) — done when `npm run gate` exits 0 and the page loads on the dev site from a **production** deploy
+- [ ] Spike risk #1: a Forge trigger reverts a move to Done that has no valid sign-off — done when a captured log shows the revert (time from move to revert) on a team-managed and a company-managed project, with no revert loop
+- [ ] GitHub repo + CI (gate + gitleaks) — done when the first CI run is green (visibility per D-00n, user decides)
+- [ ] Design bar: best close-management and Jira interfaces captured into `internal/design/bar/`; `impeccable shape`; three concepts from the product's own world (workpaper stamp, workday calendar); one chosen by screenshot — done when the choice is a DECISIONS entry with the screenshots
+
+### M1 · Walking skeleton
+- [ ] (placeholder: detailed when M0 closes)
+
+### M2 · Core claim
+- [ ] (placeholder)
+
+### M3 · UI pass
+- [ ] (placeholder)
+
+### M4 · Proof surface
+- [ ] (placeholder)
+
+### M5 · Submitted
+- [ ] (placeholder)
+
+## Cut list
+Things deliberately not being built. Each entry links the DECISIONS entry that cut it.
+- Marketplace listing (bonus) — D-003

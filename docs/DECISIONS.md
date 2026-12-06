@@ -1,0 +1,51 @@
+# Decisions
+Append-only. To change a decision, add a new entry that supersedes it.
+
+## D-001 · Build a month-end close app for Jira, entered in Apps for Business Teams · 2026-12-06 · accepted
+**Context:** Codegeist 2026 requires a Forge app on an Atlassian product, judged on five equal criteria plus a pass/fail install check. One person builds; the window closes 2026-12-22 20:00 UTC.
+**Decision:** Build a month-end close app: close tasks are Jira work items on a workday calendar in dependency order, with a prepare → sign-off flow that enforces segregation of duties, and a Rovo agent that explains blockers. Category: Apps for Business Teams.
+**Alternatives:** A release-readiness app for software teams (the most crowded idea in the public repos for this event); decision-memory and triage apps (also crowded). Rejected on crowding and on a weaker reversal moment for the demo.
+**Consequences:** The app has to work on any Jira site (no assumed project, workflow or Rovo). Revisit if a finance-close entry wave appears at the 2026-12-15 re-scan.
+**Evidence:** E-001, E-002, E-003; research dossier (internal).
+
+## D-002 · Name: Cloture · 2026-12-06 · accepted
+**Context:** The name must be one distinctive word with no collision in the category or the event.
+**Decision:** Cloture: the formal procedure that ends a debate; in French, *clôture* is closing the books.
+**Alternatives:** Tickmark, Crossfoot, Tieout, Countersign, Quire, Signet, Workpaper: each already names a product or project in finance, audit, approvals or task management.
+**Consequences:** Name search (2026-12-06): event gallery 0, 355 event repos 0, npm free, no finance/Jira/approval product found on the web; GitHub hits are unrelated (a Lisp library, a congress scraper).
+**Evidence:** search recorded in internal/THESIS.md.
+
+## D-003 · Bonus prize: Best Agents; no Marketplace listing · 2026-12-06 · accepted
+**Context:** A submission can take at most one bonus prize. The developer console states that an app with a licence or submitted to Marketplace can't be shared by install link, and judges must install by link.
+**Decision:** Target Best Agents (`rovo:agent` + actions). Don't list on Marketplace.
+**Alternatives:** Marketplace bonus: needs a second, unlicensed copy of the app kept in sync for judges. Rejected: two apps to deploy and test for the same $1.5k.
+**Consequences:** The Rovo agent is a first-class surface, with its own eval in EVIDENCE.
+**Evidence:** developer console Distribution page text, captured in the research dossier (2026-12-06).
+
+## D-004 · Frontend: Forge Custom UI (React + Vite + TypeScript), not UI Kit · 2026-12-06 · accepted
+**Context:** Design is 20% of judging, and the signature component (a workday calendar with workpaper-style sign-off stamps and a drawn critical path) needs layout and drawing control. UI Kit renders only Atlassian's own components.
+**Decision:** The global page is Custom UI: a static React bundle hosted by Forge, styled with `@atlaskit/tokens` so it matches Jira light and dark, plus Cloture's own semantic tokens.
+**Alternatives:** UI Kit (used in the spike): faster and native-looking, but it can't draw the calendar or the stamp. Rejected on what the product has to show.
+**Consequences:** We own accessibility and theming. Must confirm the app stays eligible for "Runs on Atlassian" with Custom UI (no egress, no remote) before relying on that line in copy.
+**Evidence:** spike page (UI Kit) screenshots, internal.
+
+## D-005 · Sign-off ledger lives in Forge storage, not in Jira fields · 2026-12-06 · accepted
+**Context:** The rule "the preparer can't sign off" needs a record of who prepared. Jira's reporter can't be set on the Financial close template project (400), and issue entity properties can be edited by any user with edit rights through REST.
+**Decision:** Cloture records prepared-by and signed-off-by (account id, time) from the acting user into Forge storage. An issue entity property mirrors it read-only for JQL and display; the ledger wins on any disagreement.
+**Alternatives:** Reporter (not settable on some projects); a custom field (users can edit it; needs admin setup on judge sites).
+**Consequences:** A storage schema and a mirror-repair path. Revisit if Forge storage limits bite.
+**Evidence:** E-004.
+
+## D-006 · No assumptions about the site; the page carries the whole flow without Rovo · 2026-12-06 · accepted
+**Context:** On a fresh Jira Free site the spike showed a false "every task is done" with no project, a raw JSON error when seeding into a missing project, and no Rovo at all.
+**Decision:** First run asks for the close project (pick existing or create one) and saves it as the app's setting. Every capability in the thesis (blockers, prepare, sign off, the refusal) works in the page; Rovo is an added surface. Approval state is Cloture's, not a workflow status, so 3-status workflows work.
+**Alternatives:** Hard-coded project and status names (what the spike did).
+**Consequences:** Setup screen, honest empty and error states, install notes that say what needs Rovo.
+**Evidence:** E-003.
+
+## D-007 · Domain grounding without a practitioner reviewer · 2026-12-06 · accepted
+**Context:** No accountant or controller is available to review the close task model before the build.
+**Decision:** Ground the task model in published sources: Jira's built-in Financial close template, and public month-end close checklists (cited in the README). State the absence of practitioner review in the limits section.
+**Alternatives:** Waiting for a reviewer (none available in the window).
+**Consequences:** Impact copy cites sources instead of a testimonial. Revisit if a practitioner becomes available before the freeze.
+**Evidence:** sources to be listed in docs/CONTEXT.md when the task model is written.
