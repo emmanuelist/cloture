@@ -21,6 +21,7 @@ interface Props {
   refusedKey: string | null;
   notice: Notice | null;
   onAct: Act;
+  onChangeProject: () => void;
 }
 
 export function Close(props: Props) {
@@ -38,6 +39,9 @@ export function Close(props: Props) {
           <span className="period">
             Close of {monthYear(close.periodEnd)} · {project.name} ({project.key})
           </span>
+          <button type="button" className="linkbtn" onClick={props.onChangeProject}>
+            Change project
+          </button>
         </div>
         <div className="hero">
           <div className="wdblock">

@@ -13,6 +13,7 @@ export function App() {
   const [landKey, setLandKey] = useState<string | null>(null);
   const [refusedKey, setRefusedKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [changing, setChanging] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -76,8 +77,20 @@ export function App() {
   }
 
   const r = load.result;
-  if (r.state === 'not-set-up' || r.state === 'project-missing') {
-    return <Setup missing={r.state === 'project-missing' ? r.projectKey : null} onSaved={() => void refresh()} />;
+  if (r.state === 'not-set-up' || r.state === 'project-missing' || changing) {
+    const current = r.state === 'ready' ? r.project.key : null;
+    return (
+      <Setup
+        missing={r.state === 'project-missing' ? r.projectKey : null}
+        current={current}
+        onCancel={current ? () => setChanging(false) : null}
+        onSaved={() => {
+          setChanging(false);
+          setNotice(null);
+          void refresh();
+        }}
+      />
+    );
   }
   if (r.close.tasks.length === 0) {
     return <Empty projectKey={r.project.key} projectName={r.project.name} onSeeded={() => void refresh()} />;
@@ -94,12 +107,23 @@ export function App() {
       refusedKey={refusedKey}
       notice={notice}
       onAct={(k, key) => void act(k, key)}
+      onChangeProject={() => setChanging(true)}
     />
   );
 }
 
-function Setup({ missing, onSaved }: { missing: string | null; onSaved: () => void }) {
-  const [key, setKey] = useState('');
+function Setup({
+  missing,
+  current,
+  onSaved,
+  onCancel,
+}: {
+  missing: string | null;
+  current: string | null;
+  onSaved: () => void;
+  onCancel: (() => void) | null;
+}) {
+  const [key, setKey] = useState(current ?? '');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -120,7 +144,7 @@ function Setup({ missing, onSaved }: { missing: string | null; onSaved: () => vo
 
   return (
     <div className="state-page">
-      <h1>{missing ? `Cloture can’t find ${missing}.` : 'No close set up yet.'}</h1>
+      <h1>{missing ? `Cloture can’t find ${missing}.` : current ? 'Change the close project' : 'No close set up yet.'}</h1>
       <p>
         {missing
           ? `The close project ${missing} was deleted, renamed, or you can't see it. Choose the project that holds the close.`
@@ -134,6 +158,11 @@ function Setup({ missing, onSaved }: { missing: string | null; onSaved: () => vo
         <button type="submit" className="btn primary" disabled={busy || key.trim() === ''}>
           {busy ? 'Saving…' : 'Use this project'}
         </button>
+        {onCancel && (
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
       </form>
       {message && <p role="alert">{message}</p>}
     </div>

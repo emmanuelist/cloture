@@ -95,6 +95,21 @@ a {
 .period {
   color: var(--close-field-muted);
 }
+.linkbtn {
+  font: inherit;
+  font-size: 0.8125rem;
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  min-height: 32px;
+  color: var(--close-field-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.linkbtn:hover {
+  color: var(--close-field-ink);
+}
 .hero {
   display: grid;
   gap: 1.25rem;
