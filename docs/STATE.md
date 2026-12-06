@@ -4,7 +4,7 @@ _Last verified: 2026-12-06 17:10 UTC_
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-08T03:29Z) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
 **Next action:** M0 is complete apart from confirmation; next is M1 walking skeleton (seeder, ledger prepare/sign-off, close page on real data) per docs/PLAN.md
-**Blocked on:** nothing. Needed before M2: a second real Atlassian account on the dev site to film a sign-off by someone other than the preparer (user).
+**Blocked on:** nothing. Second account on the dev site is active with access to the close project (verified 2026-12-06); the allow path is still to be tested live.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
@@ -28,4 +28,3 @@ _Last verified: 2026-12-06 17:10 UTC_
 - C-1, C-3 — not built; C-2 — plain-Jira surface proven (E-006), page and Rovo surfaces not built
 
 ## Open questions
-- Second Atlassian account for the demo (a second email the user controls, invited to the dev site) — user
