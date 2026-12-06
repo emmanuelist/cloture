@@ -21,7 +21,12 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] Design bar: best close-management and Jira interfaces captured into `internal/design/bar/`; `impeccable shape`; three concepts from the product's own world (workpaper stamp, workday calendar); one chosen by screenshot — done when the choice is a DECISIONS entry with the screenshots · done 2026-12-06: D-010, E-007
 
 ### M1 · Walking skeleton
-- [ ] (placeholder: detailed when M0 closes)
+- [x] Close model (pure, unit-tested): workdays from the period end (WD-2 … WD5, Mon–Fri), task state (signed off / awaiting sign-off / ready to prepare / blocked), dependencies from Jira "Blocks" links, critical path, the headline that names what blocks the next workday — done when tests cover cycles, missing due dates, no tasks, all signed off · `src/domain/close.ts`, `workdays.ts`, 18 new tests
+- [ ] Ledger actions: prepare and sign off from the page; first write wins (`FAIL_IF_EXISTS`); permission read from Jira as the user; on sign-off the Jira task moves to a done status as the user; response re-read from storage and Jira; refusals recorded — done when tests cover self-sign-off, open dependencies, not prepared, no permission, Jira 4xx/5xx, no transition to done
+- [ ] Sample close: "Set up a sample close" creates real tasks in the close project labelled `cloture-demo` with due dates on the current close's workdays and Blocks links; issue type and link type read from the site, never assumed; refuses to run twice — done when it runs on the dev site and the Jira Free site
+- [ ] Close page on real data: the D-010/D-011 design in React (fonts bundled, tokens light/dark), loading / empty / error / not-set-up states, prepare and sign-off buttons — done when screenshots at 375 and 1440 show seeded data from the dev site
+- [ ] Signature component: three variants of the seal-and-chain on real data, one chosen by screenshot (DECISIONS entry)
+- [ ] Live round trip on the deployed app: one person prepares, the second account signs off, the task moves to Done and stays (trigger allows); the preparer is refused — done when E-008 captures it
 
 ### M2 · Core claim
 - [ ] (placeholder)

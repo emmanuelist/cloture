@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { buildClose, type CloseTask, type LedgerEntry } from './close';
+
+const END = '2026-11-30';
+const TODAY = '2026-12-03'; // WD3
+const AMARA = 'acct-amara';
+const DANA = 'acct-dana';
+const names: Record<string, string> = { [AMARA]: 'Amara Okafor', [DANA]: 'Dana Ruiz' };
+const nameOf = (id: string) => names[id] ?? 'someone';
+const at = '2026-12-01T09:00:00Z';
+
+const task = (id: string, summary: string, dueDate: string | null, blockedBy: string[] = []): CloseTask => ({
+  id,
+  key: `CLOSE-${id}`,
+  summary,
+  dueDate,
+  statusName: 'To Do',
+  statusCategory: 'new',
+  blockedBy,
+  entity: null,
+});
+
+// Bank rec (WD1) -> Intercompany (WD2) -> Consolidation (WD4) -> Reporting (WD5); payroll on the side.
+const CHAIN = [
+  task('8', 'Bank reconciliation', '2026-12-01'),
+  task('12', 'Intercompany matching', '2026-12-02', ['8']),
+  task('24', 'Consolidation', '2026-12-04', ['12']),
+  task('27', 'Reporting pack', '2026-12-07', ['24']),
+  task('4', 'Payroll accrual', '2026-11-27'),
+];
+
+const build = (tasks: CloseTask[], ledger: Record<string, LedgerEntry> = {}) =>
+  buildClose({ tasks, ledger: new Map(Object.entries(ledger)), periodEnd: END, today: TODAY, nameOf });
+
+describe('buildClose', () => {
+  it('lays tasks on workdays and finds the critical path through the Blocks links', () => {
+    const v = build(CHAIN);
+    expect(v.todayWorkday).toBe(3);
+    expect(v.criticalPath).toEqual(['8', '12', '24', '27']);
+    expect(v.tasks.map((t) => [t.key, t.workday])).toEqual([
+      ['CLOSE-4', -2],
+      ['CLOSE-8', 1],
+      ['CLOSE-12', 2],
+      ['CLOSE-24', 4],
+      ['CLOSE-27', 5],
+    ]);
+    expect(v.days.map((d) => d.workday)).toEqual([-2, -1, 1, 2, 3, 4, 5]);
+  });
+
+  it('derives each state from the ledger and the links', () => {
+    const v = build(CHAIN, { '4': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } }, '8': { prepared: { accountId: AMARA, at } } });
+    const state = Object.fromEntries(v.tasks.map((t) => [t.key, t.state]));
+    expect(state).toEqual({
+      'CLOSE-4': 'signed-off',
+      'CLOSE-8': 'awaiting-signoff',
+      'CLOSE-12': 'blocked',
+      'CLOSE-24': 'blocked',
+      'CLOSE-27': 'blocked',
+    });
+    expect(v.counts).toMatchObject({ signedOff: 1, awaiting: 1, blocked: 3, ready: 0 });
+  });
+
+  it('names what blocks the next step, and who may sign it off', () => {
+    const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at } } });
+    expect(v.frontId).toBe('8');
+    expect(v.headline.title).toBe('Intercompany matching waits on one sign-off.');
+    expect(v.headline.detail).toBe('CLOSE-8 was prepared by Amara Okafor. Anyone but Amara Okafor can sign it off. It was due on WD1.');
+  });
+
+  it('moves the front along the path after a sign-off', () => {
+    const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } } });
+    expect(v.frontId).toBe('12');
+    expect(v.tasks.find((t) => t.key === 'CLOSE-12')?.state).toBe('ready');
+    expect(v.headline.title).toBe('Consolidation waits on CLOSE-12.');
+    expect(v.headline.detail).toContain("CLOSE-12 hasn't been prepared yet.");
+  });
+
+  it('reports a fully signed-off close instead of a blocker', () => {
+    const done: LedgerEntry = { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } };
+    const v = build(CHAIN, Object.fromEntries(CHAIN.map((t) => [t.id, done])));
+    expect(v.frontId).toBeNull();
+    expect(v.headline.title).toBe('Every task in this close is signed off.');
+  });
+
+  it('falls back to the open work when the longest chain is already signed off', () => {
+    const done: LedgerEntry = { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } };
+    const v = build(CHAIN, { '8': done, '12': done, '24': done, '27': done });
+    expect(v.criticalPath).toEqual(['4']);
+    expect(v.frontId).toBe('4');
+  });
+
+  it('says so plainly when there are no tasks at all', () => {
+    const v = build([]);
+    expect(v.tasks).toEqual([]);
+    expect(v.frontId).toBeNull();
+    expect(v.headline.title).toBe('No close tasks yet.');
+    expect(v.days).toHaveLength(7);
+  });
+
+  it('survives a cycle in Jira links without looping', () => {
+    const v = build([task('1', 'A', '2026-12-01', ['2']), task('2', 'B', '2026-12-02', ['1'])]);
+    expect(v.criticalPath.length).toBeGreaterThan(0);
+    expect(new Set(v.criticalPath).size).toBe(v.criticalPath.length);
+  });
+
+  it('keeps tasks with no due date, after the scheduled ones, and ignores links to tasks outside the close', () => {
+    const v = build([task('1', 'Undated', null, ['999']), task('2', 'Dated', '2026-12-02')]);
+    expect(v.tasks.map((t) => t.key)).toEqual(['CLOSE-2', 'CLOSE-1']);
+    expect(v.tasks[1]).toMatchObject({ workday: null, state: 'ready', blockedBy: [] });
+  });
+
+  it('widens the calendar for tasks outside WD-2…WD5 and counts refusals', () => {
+    const v = build([task('1', 'Late review', '2026-12-10')], { '1': { refusals: 2 } });
+    expect(v.days.at(-1)?.workday).toBe(8);
+    expect(v.counts.refusals).toBe(2);
+  });
+});
