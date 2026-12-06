@@ -45,8 +45,10 @@ export async function getLedger(issueIds: readonly string[]): Promise<Map<string
   const keys = issueIds.flatMap((id) => [stepKey('prepared', id), stepKey('signedoff', id), refusalsKey(id)]);
   for (let i = 0; i < keys.length; i += BATCH) {
     const r = await kvs.batchGet<Stamp | number>(keys.slice(i, i + BATCH).map((key) => ({ key })));
-    if (r.failedKeys.length > 0) {
-      throw new Error(`Couldn't read the sign-off ledger (${r.failedKeys[0]?.error.code ?? 'unknown error'}).`);
+    // A task nobody has stamped yet has no ledger keys: Forge reports those as KEY_NOT_FOUND (seen live, v3.3.0).
+    const failed = r.failedKeys.filter((f) => f.error.code !== 'KEY_NOT_FOUND');
+    if (failed.length > 0) {
+      throw new Error(`Couldn't read the sign-off ledger (${failed[0]?.error.code ?? 'unknown error'}).`);
     }
     for (const { key, value } of r.successfulKeys) {
       const dash = key.indexOf('-');
