@@ -10,5 +10,6 @@ Prototype captures, not the product. The prototype uses a synthetic sample close
 | v2-desktop-after-signoff.png | After a sign-off by someone other than the preparer: seal stamped, path clears, counts move |
 | v2-desktop-refused.png | The preparer tries to sign off: refused, with the reason |
 | v2-phone.png, v2-desktop-dark.png | 375 px and dark theme |
+| typepal-*.png | Type and palette round (D-011): Report, Ledger (chosen), Form on petrol; Paper and Graphite palettes |
 
 Rendered with Playwright (Chrome) at 1440×900 and 375 px; no horizontal scroll at 320, 375 or 1440 px in light or dark.

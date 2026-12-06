@@ -50,3 +50,11 @@ touching an integration. Site names and account details are in internal/ (not pu
 | Var | Purpose | Where to get it |
 |---|---|---|
 | (none yet) | Forge CLI auth is stored by `forge login`; never in the repo | the user runs `forge login` |
+
+## Fonts (looked up 2026-12-06 with `npm view`)
+| Package | Version | Licence |
+|---|---|---|
+| @fontsource-variable/newsreader | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/ibm-plex-sans | 5.3.1 | OFL-1.1 |
+| @fontsource/ibm-plex-mono | 5.3.2 | OFL-1.1 |
+Custom UI runs under Forge's CSP: import the font files into the Vite bundle; a Google Fonts link will not load.

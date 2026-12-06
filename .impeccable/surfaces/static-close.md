@@ -26,5 +26,4 @@ Signature interaction: signing off stamps the seal (scale-down land, reduced-mot
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Open decisions
-- Type pairing and palette: three of each on the seal and chain, chosen by screenshot (next step).
-- Fonts bundled (Forge CSP); prototype used a CDN.
+- Type and palette decided (D-011): Newsreader / IBM Plex Sans / IBM Plex Mono on petrol; fonts bundled (Forge CSP).

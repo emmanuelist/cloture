@@ -70,3 +70,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** The Workpaper (paper workpaper with Prepared/Reviewed block); Wayfinding to WD5 (signage-yellow terminal); the category standard (checklist table); prototype v1 (calendar table with the seal in a column), judged not strong enough.
 **Consequences:** Direction contract in `.impeccable/surfaces/static-close.md`. Next: three type pairings and three palettes on the seal and chain, chosen by screenshot; fonts bundled for Forge's CSP.
 **Evidence:** E-007.
+
+## D-011 · Type: Newsreader + IBM Plex Sans + IBM Plex Mono; palette: petrol · 2026-12-06 · accepted
+**Context:** D-010 left type and palette open; three of each were rendered on the real header and chain at 1440 and 375 px.
+**Decision:** Newsreader (display: headline, workday numeral, panel titles), IBM Plex Sans (working text, seal lettering), IBM Plex Mono (task keys, dates). Petrol field on a cool grey ground; state colours from D-010 unchanged. Fonts bundled from Fontsource packages (OFL-1.1), never a CDN, because of Forge's CSP. Chosen by the user from the screenshots.
+**Alternatives:** Literata throughout (most distinctive, bookish in dense tables); Public Sans + JetBrains Mono (generic); ink-navy on off-white (common default, fights Jira's greys); graphite (reads as Jira's own dark header).
+**Consequences:** Add `@fontsource-variable/newsreader`, `@fontsource-variable/ibm-plex-sans`, `@fontsource/ibm-plex-mono` to the Custom UI at M1; check the bundle size.
+**Evidence:** E-007 (`typepal-*.png`).
