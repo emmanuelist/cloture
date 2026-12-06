@@ -4,9 +4,12 @@
  * link type from the site rather than assuming them, refuses to run twice,
  * and returns the tasks as Jira lists them afterwards.
  */
+import type { SeedResult } from './domain/contract';
 import { planSample, SAMPLE_LABEL } from './domain/sample';
 import type { IsoDate } from './domain/workdays';
 import type { BulkCreateResult, IssueTypeRef, LinkTypeRef } from './jira';
+
+export type { SeedResult } from './domain/contract';
 
 export interface SeedDeps {
   keysWithLabel: (projectKey: string, label: string) => Promise<Array<{ key: string; summary: string }>>;
@@ -16,10 +19,6 @@ export interface SeedDeps {
   linkTypes: () => Promise<LinkTypeRef[]>;
   linkBlocks: (linkTypeId: string, blockerKey: string, blockedKey: string) => Promise<void>;
 }
-
-export type SeedResult =
-  | { ok: true; created: string[]; links: number; notes: string[] }
-  | { ok: false; message: string };
 
 const fail = (message: string): SeedResult => ({ ok: false, message });
 

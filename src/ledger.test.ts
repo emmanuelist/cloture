@@ -18,6 +18,7 @@ const task = (id: string, over: Partial<JiraTask> = {}): JiraTask => ({
   statusCategory: 'new',
   blockedBy: [],
   entity: null,
+  sample: false,
   ...over,
 });
 

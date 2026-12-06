@@ -18,6 +18,7 @@ const task = (id: string, summary: string, dueDate: string | null, blockedBy: st
   statusCategory: 'new',
   blockedBy,
   entity: null,
+  sample: false,
 });
 
 // Bank rec (WD1) -> Intercompany (WD2) -> Consolidation (WD4) -> Reporting (WD5); payroll on the side.

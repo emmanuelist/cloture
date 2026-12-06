@@ -5,6 +5,7 @@
  */
 import api, { route, type Route } from '@forge/api';
 import type { CloseTask } from './domain/close';
+import { SAMPLE_LABEL } from './domain/sample';
 import { isIsoDate } from './domain/workdays';
 
 export type Requester = { requestJira: (url: Route, init?: RequestInit) => Promise<Response> };
@@ -116,6 +117,7 @@ export function toTask(raw: RawIssue): JiraTask {
     statusCategory: f.status?.statusCategory?.key ?? '',
     blockedBy: (f.issuelinks ?? []).filter((l) => isBlocksType(l.type) && l.inwardIssue).map((l) => l.inwardIssue?.id ?? ''),
     entity: entity ? entity.toUpperCase() : null,
+    sample: f.labels?.includes(SAMPLE_LABEL) ?? false,
   };
 }
 

@@ -19,6 +19,8 @@ export interface CloseTask {
   blockedBy: readonly string[];
   /** Entity code from an `entity-XX` label, if the task has one. */
   entity: string | null;
+  /** Created by Cloture's sample-close seeder (label `cloture-demo`). */
+  sample: boolean;
 }
 
 /** What the ledger holds for one task. */
@@ -36,6 +38,7 @@ export interface TaskView {
   key: string;
   summary: string;
   entity: string | null;
+  sample: boolean;
   dueDate: IsoDate | null;
   workday: number | null;
   statusName: string;
@@ -106,6 +109,7 @@ export function buildClose({ tasks, ledger, periodEnd, today, nameOf }: BuildInp
       key: t.key,
       summary: t.summary,
       entity: t.entity,
+      sample: t.sample,
       dueDate: t.dueDate,
       workday: t.dueDate ? workdayOf(t.dueDate, periodEnd) : null,
       statusName: t.statusName,

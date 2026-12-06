@@ -5,9 +5,12 @@
  * (first write wins), move the Jira task, then re-read what persisted.
  */
 import type { LedgerEntry } from './domain/close';
+import type { ActionResult, FailureCode, TaskAfter } from './domain/contract';
 import { decidePrepare, decideSignOff, type Stamp } from './domain/signoff';
 import { JiraError, type JiraTask, type Transition } from './jira';
 import type { Settings, Step } from './storage';
+
+export type { ActionResult } from './domain/contract';
 
 export interface LedgerDeps {
   actor: string;
@@ -22,31 +25,6 @@ export interface LedgerDeps {
   recordStep: (step: Step, issueId: string, stamp: Stamp) => Promise<{ won: boolean; stamp: Stamp }>;
   recordRefusal: (issueId: string) => Promise<void>;
 }
-
-export type FailureCode =
-  | 'NOT_SET_UP'
-  | 'NOT_FOUND'
-  | 'NOT_IN_CLOSE'
-  | 'NO_PERMISSION'
-  | 'JIRA_ERROR'
-  | 'NOT_PREPARED'
-  | 'ALREADY_PREPARED'
-  | 'ALREADY_SIGNED_OFF'
-  | 'PREPARER_CANNOT_SIGN_OFF'
-  | 'DEPENDENCIES_OPEN';
-
-export interface TaskAfter {
-  id: string;
-  key: string;
-  statusName: string;
-  statusCategory: string;
-  prepared: Stamp | null;
-  signedOff: Stamp | null;
-}
-
-export type ActionResult =
-  | { ok: true; task: TaskAfter; jiraMoved: boolean; note: string | null }
-  | { ok: false; code: FailureCode; message: string };
 
 const fail = (code: FailureCode, message: string): ActionResult => ({ ok: false, code, message });
 

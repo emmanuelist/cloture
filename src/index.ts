@@ -1,6 +1,7 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
-import { buildClose, type CloseView } from './domain/close';
+import { buildClose } from './domain/close';
+import type { CloseProject, CloseResult, SaveResult } from './domain/contract';
 import { previousMonthEnd } from './domain/workdays';
 import {
   asUser,
@@ -29,13 +30,6 @@ export interface Viewer {
   accountId: string;
   displayName: string;
 }
-
-export interface CloseProject {
-  key: string;
-  name: string;
-}
-
-export type SaveResult = { ok: true; project: CloseProject } | { ok: false; message: string };
 
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]{1,9}$/;
 
@@ -90,12 +84,6 @@ resolver.define('saveCloseProject', async ({ payload }: { payload: { projectKey?
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export type CloseResult =
-  | { state: 'not-set-up' }
-  | { state: 'project-missing'; projectKey: string }
-  | { state: 'ready'; project: CloseProject; close: CloseView; names: Record<string, string>; viewer: string };
-
-/** The whole close: tasks from Jira (as the user), sign-offs from the ledger, names from Jira. */
 /** The signed-in user's account id, read from Jira as that user. */
 async function myAccountId(): Promise<string> {
   const res = await api.asUser().requestJira(route`/rest/api/3/myself`, { headers: { Accept: 'application/json' } });

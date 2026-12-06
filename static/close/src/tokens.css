@@ -1,0 +1,68 @@
+/*
+ * Cloture's semantic tokens (D-010, D-011). Names come from the domain: the
+ * close's field and path, and the four sign-off states. Colour always travels
+ * with a word on screen; it is never the only signal.
+ *
+ * Light values first; Jira's dark theme (data-color-mode="dark" on <html>, set
+ * by view.theme.enable) swaps them. Jira's own --ds-* tokens are used where the
+ * page should simply look like Jira (focus ring, plain surfaces in dark mode).
+ */
+:root {
+  color-scheme: light;
+
+  /* Type: bundled from Fontsource (OFL-1.1), never a CDN (Forge CSP). */
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-text: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-key: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* The close: the petrol field and the critical path drawn on it. */
+  --close-field: #0e4d64;
+  --close-field-ink: #eef5f7;
+  --close-field-muted: #b9d3db;
+  --close-field-rule: #3f7487;
+  --path-critical: #0e4d64;
+
+  /* Page */
+  --page-ground: #f3f5f5;
+  --page-surface: #ffffff;
+  --page-ink: #15191c;
+  --page-muted: #55636b;
+  --page-rule: #d5dde0;
+  --page-today: #e3edf0;
+  --focus-ring: var(--ds-border-focused, #2f6fe0);
+
+  /* Sign-off states on the page */
+  --stamp-signed: #1d7348;
+  --stamp-awaiting: #8f5600; /* text */
+  --stamp-awaiting-mark: #d99a1e; /* marks and seals */
+  --stamp-refused: #c2412d;
+  --stamp-blocked: #55636b;
+
+  /* The same states on the petrol field */
+  --field-signed: #86e3b4;
+  --field-awaiting: #f5c25a;
+  --field-refused: #ff9f8a;
+  --field-blocked: #8fb0bb;
+}
+
+html[data-color-mode='dark'] {
+  color-scheme: dark;
+  --close-field: #0c3a4a;
+  --close-field-ink: #e8f1f4;
+  --close-field-muted: #a7c4cd;
+  --close-field-rule: #2f5f70;
+  --path-critical: #7cc3d6;
+
+  --page-ground: var(--ds-surface, #101517);
+  --page-surface: var(--ds-surface-raised, #161d20);
+  --page-ink: #e4eaec;
+  --page-muted: #9aaab1;
+  --page-rule: #283338;
+  --page-today: #1b282d;
+
+  --stamp-signed: #6fd3a0;
+  --stamp-awaiting: #f0b44c;
+  --stamp-awaiting-mark: #f0b44c;
+  --stamp-refused: #f07a63;
+  --stamp-blocked: #8a9aa1;
+}
