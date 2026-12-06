@@ -18,3 +18,7 @@ owner's name, so they are kept outside the repo.
 
 Not yet captured: the second account signing MEC-6 off and the task staying Done (the allow path).
 Not yet checked: dark mode on the deployed page.
+
+**Enforcement re-check on v3.6.0.** MEC-1 (never stamped) moved to Done through plain Jira REST as the owner (204);
+read back To Do after 6.2 s with one comment: "Cloture moved this back to To Do: nobody has marked it prepared or
+signed it off in Cloture yet. A close task is done only when someone other than its preparer signs it off."

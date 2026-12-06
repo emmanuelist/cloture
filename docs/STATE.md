@@ -14,7 +14,7 @@ _Last verified: 2026-12-06 18:00 UTC_
 | Sample close seeder: 13 tasks + 9 Blocks links in MEC; resumes an interrupted run | live run + `{"ok":true,"created":[],"links":7}` | E-008 |
 | Change the close project from the page | used it: CLOSE → MEC | E-008 |
 | Bundled fonts load under Forge's CSP | rendered on the deployed page | E-008 |
-| Plain-Jira enforcement: unsigned move to Done reverted + commented | 12 timed runs on v3.2.0 (not re-run on v3.6.0; the ledger read it uses was fixed in v3.4.0) | E-006 |
+| Plain-Jira enforcement: unsigned move to Done reverted + commented | 12 timed runs on v3.2.0; re-run once on v3.6.0 in MEC (reverted in 6.2 s) | E-006, E-008 |
 | Gate: eslint, typecheck, 72 tests, build, forge lint | `npm run gate` | this commit |
 
 ## Deployed
@@ -24,7 +24,6 @@ _Last verified: 2026-12-06 18:00 UTC_
 
 ## Broken or unverified
 - Allow path (second person signs off, task stays Done): not yet run live
-- Enforcement trigger on v3.6.0: unverified since the ledger-read change (v3.3.0 would have thrown on unstamped tasks; fixed in v3.4.0)
 - Dark mode on the deployed page: unverified
 - Seeder on the Jira Free site: not run
 - Rovo actions: not built (M2)
