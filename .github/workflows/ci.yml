@@ -23,6 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Decline Forge CLI analytics (avoids an interactive prompt in CI)
+        run: npx forge settings set usage-analytics false --non-interactive
       - run: npm run lint:manifest
       - uses: gitleaks/gitleaks-action@v2
         env:
