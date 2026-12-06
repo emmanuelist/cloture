@@ -49,3 +49,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Waiting for a reviewer (none available in the window).
 **Consequences:** Impact copy cites sources instead of a testimonial. Revisit if a practitioner becomes available before the freeze.
 **Evidence:** sources to be listed in docs/CONTEXT.md when the task model is written.
+
+## D-008 · Repo private until submission · 2026-12-06 · accepted
+**Context:** Judges need to read the repo by the deadline; competitors can read a public repo during the build.
+**Decision:** github.com/emmanuelist/cloture stays private. On 2026-12-21, after a history read-through and a gitleaks scan, it goes public before the form is submitted. (User's choice.)
+**Alternatives:** Public from the first commit.
+**Consequences:** The flip to public is an M5 preflight item.
+**Evidence:** `gh repo view` → PRIVATE (2026-12-06).

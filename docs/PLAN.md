@@ -17,7 +17,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] D-001 recorded; riskiest dependency spiked — E-001, E-002, E-003
 - [ ] Register Forge app `cloture`; scaffold Custom UI (React + Vite + TS) with a backend resolver; gate scripts (lint incl. `forge lint`, typecheck, vitest, build) — done when `npm run gate` exits 0 and the page loads on the dev site from a **production** deploy
 - [ ] Spike risk #1: a Forge trigger reverts a move to Done that has no valid sign-off — done when a captured log shows the revert (time from move to revert) on a team-managed and a company-managed project, with no revert loop
-- [ ] GitHub repo + CI (gate + gitleaks) — done when the first CI run is green (visibility per D-00n, user decides)
+- [ ] GitHub repo + CI (gate + gitleaks) — repo created private (D-008); done when the first push after the scaffold has a green CI run
 - [ ] Design bar: best close-management and Jira interfaces captured into `internal/design/bar/`; `impeccable shape`; three concepts from the product's own world (workpaper stamp, workday calendar); one chosen by screenshot — done when the choice is a DECISIONS entry with the screenshots
 
 ### M1 · Walking skeleton

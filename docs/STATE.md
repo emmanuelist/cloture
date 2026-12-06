@@ -26,4 +26,4 @@ _Last verified: 2026-12-06 14:50 UTC at (first commit)_
 - C-1, C-2, C-3 — see docs/EVIDENCE.md
 
 ## Open questions
-- GitHub repo visibility (private until the deadline, or public now) — user
+- (none)
