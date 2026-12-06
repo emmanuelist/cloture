@@ -6,15 +6,27 @@ modules:
       layout: blank
       resolver:
         function: resolver
+  trigger:
+    - key: enforce-signoff
+      function: enforce
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
   function:
     - key: resolver
       handler: index.handler
+    - key: enforce
+      handler: enforce.run
 resources:
   - key: close
     path: static/close/build
 permissions:
   scopes:
     - read:jira-user
+    - read:jira-work
+    - write:jira-work
+    - storage:app
 app:
   runtime:
     name: nodejs24.x

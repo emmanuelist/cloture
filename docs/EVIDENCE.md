@@ -6,7 +6,7 @@ against live state before anything is published.
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
 | C-1 | Month-end close in Jira, where nobody signs off their own work. | README h1, repo description, form, video close (planned) | — | unverified | — |
-| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | — | unverified | — |
+| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain-Jira part: E-006; page and Rovo parts: not built | unverified (1 of 3 surfaces proven) | 2026-12-06 |
 | C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-001 is a spike-app eval, not the product | unverified | — |
 
 ## Proofs
@@ -19,4 +19,5 @@ platform can do it, not that Cloture does.
 | E-002 | 2026-12-06 | A Rovo UPDATE action shows Rovo's own Confirm/Cancel card, refused a self-approval (status verified unchanged), and completed an approval by a different person (status verified in Jira) | `docs/evidence/E-001-spike-rovo-eval.md` § approve-task | spike |
 | E-003 | 2026-12-06 | The app installs from the public install link on a brand-new Jira Free site in ~40 s; first-run gaps recorded | `docs/evidence/E-003-clean-site-install.md` | spike |
 | E-005 | 2026-12-06 | Cloture v2.0.0 (Custom UI) deployed to Forge **production**, installed on the dev site; the page loads and shows the signed-in user read live from Jira through the resolver; Forge reports the version eligible for Runs on Atlassian | `docs/evidence/E-005-first-production-page.png`; deploy output in commit message | (this commit) |
+| E-006 | 2026-12-06 | A move to Done without a sign-off, made in plain Jira, is reverted by Cloture's trigger with one explanatory comment: 12/12 runs across a company-managed and a team-managed project, median ≈ 2.8 s, max 7.2 s; no loop; other projects untouched | `docs/evidence/E-006-trigger-revert-latency.md` | (this commit) |
 | E-004 | 2026-12-06 | Jira rejects setting reporter on the Financial close template project (400 "Field 'reporter' cannot be set") | `docs/evidence/E-001-spike-rovo-eval.md` § traps | spike |

@@ -56,3 +56,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Public from the first commit.
 **Consequences:** The flip to public is an M5 preflight item.
 **Evidence:** `gh repo view` → PRIVATE (2026-12-06).
+
+## D-009 · Plain-Jira enforcement by trigger-and-revert, worded as "moves it back" · 2026-12-06 · accepted
+**Context:** Risk #1 of the thesis: can Cloture hold the sign-off rule when someone bypasses it in plain Jira? Forge documents trigger delivery as up to 3 minutes.
+**Decision:** Keep the `avi:jira:updated:issue` trigger (filter `ignoreSelf`) that reverts a move to Done without a ledger sign-off and comments why. Public wording: Cloture "moves it back" — never "can't", never a guaranteed time. A preventive workflow validator is not used: it would need an admin to edit each workflow on every site, which breaks D-006.
+**Alternatives:** `jira:workflowValidator` (preventive, but per-workflow admin setup); flag-only (weaker claim).
+**Consequences:** The limits section says the status shows Done for a few seconds before it returns. Re-measure on the final build (M4).
+**Evidence:** E-006.

@@ -11,3 +11,8 @@ body {
 .shell {
   padding: var(--ds-space-300, 24px);
 }
+.setup {
+  display: grid;
+  gap: var(--ds-space-100, 8px);
+  max-width: 28rem;
+}

@@ -16,7 +16,7 @@ touching an integration. Site names and account details are in internal/ (not pu
 | Forge CLI | 16.0.0 (devDependency, run via `npx forge` / npm scripts) | `deploy --non-interactive -e production`, `install --non-interactive --site … --product jira --environment production`, `lint`, `logs` | ran 2026-12-06. Engines `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, but on Node 26 it prints "supports 22.x or 24.x": run with `PATH=/opt/homebrew/opt/node@24/bin:$PATH` |
 | Custom UI global page | — | `jira:globalPage` with `resource: close`, `layout: blank`, `resolver.function`; `resources: [{key: close, path: static/close/build}]` (built `index.html` required); Vite `base: './'` | forge lint + production deploy 2026-12-06 (E-005); docs: manifest-reference/modules/jira-global-page (updated 2026-11-05) |
 | Bridge theming | @forge/bridge 7.4.0 | `view.theme.enable()` loads Jira's `--ds-*` tokens into the iframe | installed types `out/view/view.d.ts` |
-| Trigger module | — | `trigger: [{key, function, events: [avi:jira:updated:issue], filter: {ignoreSelf: true}}]`; payload has `changelog` (status `fromString`/`toString`), `atlassianId` (actor), `selfGenerated` | docs: manifest-reference/modules/trigger (2026-10-09), events-reference/jira (2026-11-13); **not yet run** |
+| Trigger module | — | `trigger: [{key, function, events: [avi:jira:updated:issue], filter: {ignoreSelf: true}}]`; payload has `changelog` (status `fromString`/`toString`), `atlassianId` (actor), `selfGenerated` | docs: manifest-reference/modules/trigger (2026-10-09), events-reference/jira (2026-11-13); **run 2026-12-06**: fires for team- and company-managed projects, asApp transition + comment work with `write:jira-work`, `ignoreSelf` prevents loops (E-006) |
 | @forge/api | 8.5.1 | `api.asUser().requestJira(route\`…\`)`, `asApp()` | spike code |
 | @forge/resolver | 2.0.2 | `new Resolver(); resolver.define(name, fn); resolver.getDefinitions()` | spike code |
 | @forge/bridge | 7.4.0 | `invoke(name, payload)`, `requestJira(path, init)` | spike code |
@@ -37,7 +37,11 @@ touching an integration. Site names and account details are in internal/ (not pu
 9. An app with a Marketplace licence or listing submission can't be shared by install link. (D-003)
 10. Install-link sharing needs a public vendor name, support contact and privacy policy URL on the Distribution page.
 11. Deploys occasionally fail once with "gcm_cipher_internal: bad decrypt"; an immediate retry succeeds.
-12. **Trigger events "may take up to 3 minutes" to reach the app** (trigger docs, 2026-10-09). Never promise "seconds" for the plain-Jira revert until measured.
+12. **Trigger events "may take up to 3 minutes" to reach the app** (trigger docs, 2026-10-09). Measured 2026-12-06: event lag 0.7–1.9 s, move-to-revert 2.1–7.2 s over 12 runs (E-006). Copy may say "usually within seconds" with E-006 linked; never a guaranteed number.
+16. A resolver that returns bare `null` doesn't arrive in Custom UI as `null` (the page saw a truthy value with undefined fields). Always return an object, e.g. `{ project: null }`.
+17. `mypermissions` `ADMINISTER_PROJECTS` is false for a Jira admin who isn't in the project's admin role; check `ADMINISTER` too.
+18. Adding scopes makes the next production deploy a major version: `forge deploy --approve MAJOR_VERSION_RULE`, then `forge install --upgrade` on each site.
+19. Cold page load on these sites took 20–40 s after a deploy; warm loads are faster. Design the loading state for it.
 13. `forge lint` fails with `valid-resource-required` until the Custom UI build exists: the gate runs it after `npm run build`.
 14. Custom UI CSP: assets only from the resource directory, relative paths, no external scripts/images, inline `<style>`/style attributes blocked unless `permissions.content.styles: ['unsafe-inline']` (which may cost Runs on Atlassian eligibility). React `style={}` goes through the CSSOM and is allowed.
 15. `forge lint` needs a logged-in account (`FORGE_EMAIL` + `FORGE_API_TOKEN`) and asks an analytics question on first run; it can't run in CI without the user's token, so it stays in the local gate.
