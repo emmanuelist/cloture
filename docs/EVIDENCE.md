@@ -6,7 +6,7 @@ against live state before anything is published.
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
 | C-1 | Month-end close in Jira, where nobody signs off their own work. | README h1, repo description, form, video close (planned) | — | unverified | — |
-| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain-Jira part: E-006; page and Rovo parts: not built | unverified (1 of 3 surfaces proven) | 2026-12-06 |
+| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain Jira: E-006; page: E-008 (refusal live); Rovo: not built | unverified (2 of 3 surfaces proven) | 2026-12-06 |
 | C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-001 is a spike-app eval, not the product | unverified | — |
 
 ## Proofs
@@ -21,4 +21,5 @@ platform can do it, not that Cloture does.
 | E-005 | 2026-12-06 | Cloture v2.0.0 (Custom UI) deployed to Forge **production**, installed on the dev site; the page loads and shows the signed-in user read live from Jira through the resolver; Forge reports the version eligible for Runs on Atlassian | `docs/evidence/E-005-first-production-page.png`; deploy output in commit message | (this commit) |
 | E-006 | 2026-12-06 | A move to Done without a sign-off, made in plain Jira, is reverted by Cloture's trigger with one explanatory comment: 12/12 runs across a company-managed and a team-managed project, median ≈ 2.8 s, max 7.2 s; no loop; other projects untouched | `docs/evidence/E-006-trigger-revert-latency.md` | (this commit) |
 | E-007 | 2026-12-06 | Design direction chosen from rendered prototypes: concept round, v1 vs v2, sign-off and refusal states, phone and dark | `docs/evidence/E-007-design-direction/` | (this commit) |
+| E-008 | 2026-12-06 | The close page on the deployed app reads the seeded sample close from Jira (dev site, MEC) at 1440 and 375 px; the preparer's own sign-off of MEC-6 was refused live and recorded (Refused 1). Three live bugs found and fixed on the way (ledger KEY_NOT_FOUND, empty 201 body, chain overlap) | `docs/evidence/E-008-live-page/` | (this commit) |
 | E-004 | 2026-12-06 | Jira rejects setting reporter on the Financial close template project (400 "Field 'reporter' cannot be set") | `docs/evidence/E-001-spike-rovo-eval.md` § traps | spike |

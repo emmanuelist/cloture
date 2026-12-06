@@ -1,30 +1,33 @@
 # State
-_Last verified: 2026-12-06 17:10 UTC_
+_Last verified: 2026-12-06 18:00 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
-**Milestone:** M0 · Rigged (checkpoint 2026-12-08T03:29Z) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** M0 is complete apart from confirmation; next is M1 walking skeleton (seeder, ledger prepare/sign-off, close page on real data) per docs/PLAN.md
-**Blocked on:** nothing. Second account on the dev site is active with access to the close project (verified 2026-12-06); the allow path is still to be tested live.
+**Milestone:** M1 · Walking skeleton (M0 done) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
+**Next action:** finish the live round trip: the second account (Ayo Sekina) signs off MEC-6 on the dev site and the task stays Done (PLAN M1 "Live round trip"). Then the seeder on the Jira Free site, then the signature-component variants.
+**Blocked on:** the second account's sign-off needs the user to sign in as that account (their credentials).
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
 |---|---|---|
-| Plain-Jira enforcement: unsigned move to Done reverted + commented, company- and team-managed | 12 timed runs, logs, comments read back | E-006 |
-| First-run setup: choose close project; refuses unknown keys and non-admins (Jira admin accepted) | used it on both sites | E-006 session; `src/index.ts` |
-| Design direction chosen by screenshot: workday numeral, critical-path chain of sign-off seals, colour-coded states | user choice on rendered prototype (375/1440, light/dark); type and palette chosen the same way | D-010, D-011, E-007 |
-| Gate: eslint, typecheck, 20 tests, build, forge lint · CI green | `npm run gate`; GitHub Actions | CI |
-| Sign-off and enforcement rules as pure functions | 20 unit tests | `src/domain/*.test.ts` |
+| Close page on real Jira data (dev site, MEC): workday numeral, critical-path chain, headline, counts, calendar; 375 and 1440 px | screenshots of the deployed app | E-008 |
+| Preparer's own sign-off refused in the page, recorded in the ledger (Refused 1) | clicked live on MEC-6 | E-008 |
+| Sample close seeder: 13 tasks + 9 Blocks links in MEC; resumes an interrupted run | live run + `{"ok":true,"created":[],"links":7}` | E-008 |
+| Change the close project from the page | used it: CLOSE → MEC | E-008 |
+| Bundled fonts load under Forge's CSP | rendered on the deployed page | E-008 |
+| Plain-Jira enforcement: unsigned move to Done reverted + commented | 12 timed runs on v3.2.0 (not re-run on v3.6.0; the ledger read it uses was fixed in v3.4.0) | E-006 |
+| Gate: eslint, typecheck, 72 tests, build, forge lint | `npm run gate` | this commit |
 
 ## Deployed
 | What | Environment | Where | Last checked |
 |---|---|---|---|
-| Cloture v3.2.0 (setup page + enforcement trigger) | Forge production | dev site (close project CLOSE), Jira Free site (KAN) — internal/ENV.md | 2026-12-06 15:21 UTC |
+| Cloture v3.6.0 (close page, ledger actions, seeder, enforcement trigger) | Forge production | dev site (close project MEC); Jira Free site (KAN, not yet opened on v3.6.0) — internal/ENV.md | 2026-12-06 17:55 UTC |
 
 ## Broken or unverified
-- Allow path (signed off by a second person stays Done) — needs a second account; covered by unit tests only
-- Prepare / sign-off actions in the page and through Rovo — not built (M1, M2)
+- Allow path (second person signs off, task stays Done): not yet run live
+- Enforcement trigger on v3.6.0: unverified since the ledger-read change (v3.3.0 would have thrown on unstamped tasks; fixed in v3.4.0)
+- Dark mode on the deployed page: unverified
+- Seeder on the Jira Free site: not run
+- Rovo actions: not built (M2)
 
 ## Claims not yet verified
-- C-1, C-3 — not built; C-2 — plain-Jira surface proven (E-006), page and Rovo surfaces not built
-
-## Open questions
+- C-1, C-3 — not built; C-2 — plain Jira (E-006) and page (E-008) proven, Rovo not built

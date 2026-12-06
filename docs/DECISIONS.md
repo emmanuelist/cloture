@@ -77,3 +77,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Literata throughout (most distinctive, bookish in dense tables); Public Sans + JetBrains Mono (generic); ink-navy on off-white (common default, fights Jira's greys); graphite (reads as Jira's own dark header).
 **Consequences:** Add `@fontsource-variable/newsreader`, `@fontsource-variable/ibm-plex-sans`, `@fontsource/ibm-plex-mono` to the Custom UI at M1; check the bundle size.
 **Evidence:** E-007 (`typepal-*.png`).
+
+## D-012 · Dev-site close moves to a fresh project, MEC · 2026-12-06 · accepted
+**Context:** The dev site's close project CLOSE held the 15 spike tasks. Deleting them returned 403: on the Financial close template, Delete issues sits only with the project Administrators role (CONTEXT trap 22). The sample close must not mix with spike data.
+**Decision:** The user chose a new project: "Monthly close" (MEC), company-managed, business task-tracking template (To Do / Done), created through the REST API. Cloture's close project on the dev site is MEC, set through the page's new "Change project" control. CLOSE stays as it is.
+**Alternatives:** Grant the user the project Administrators role on CLOSE and delete the spike tasks; seed alongside the spike tasks (rejected: mixed data on the demo surface).
+**Consequences:** Demo and evidence use MEC. The second account has browse, edit and transition permissions in MEC (checked 2026-12-06).
+**Evidence:** E-008.
