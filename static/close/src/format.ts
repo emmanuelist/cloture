@@ -21,3 +21,6 @@ export const stampDay = (at: string) => new Date(at).toLocaleDateString('en-GB',
 export const clock = (d: Date) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export const workdayName = (n: number) => (n < 0 ? `WD−${-n}` : `WD${n}`);
+
+/** Saturday or Sunday, for a calendar date (UTC day). */
+export const isWeekend = (iso: string) => [0, 6].includes(day(iso).getUTCDay());

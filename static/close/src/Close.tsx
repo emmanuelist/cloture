@@ -1,6 +1,7 @@
+import { router } from '@forge/bridge';
 import type { CloseView, TaskView } from '../../../src/domain/close';
 import type { CloseProject } from '../../../src/domain/contract';
-import { clock, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
+import { clock, isWeekend, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
 import { initialsOf, Seal } from './Seal';
 
 export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
@@ -24,18 +25,48 @@ interface Props {
   onChangeProject: () => void;
 }
 
+type Named = Props & { nameOf: (id: string) => string };
+
+/** The one rule Cloture enforces, said the same way wherever the page names it. */
+export const RULE = 'Nobody signs off their own work.';
+
+/** "MEC-7, MEC-9 and 2 more": long blocker lists stay short on a phone. */
+function keyList(keys: readonly string[], max = 3): string {
+  if (keys.length <= max) return keys.join(', ');
+  return `${keys.slice(0, max - 1).join(', ')} and ${keys.length - (max - 1)} more`;
+}
+
+const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
+
+/** A task key that opens the work item in Jira, so every row can be checked at its source. */
+function KeyLink({ k, className = 'k' }: { k: string; className?: string }) {
+  return (
+    <button
+      type="button"
+      className={`keylink ${className}`}
+      onClick={() => void router.open({ target: 'issue', issueKey: k })}
+      aria-label={`${k}, open in Jira`}
+    >
+      {k}
+    </button>
+  );
+}
+
 export function Close(props: Props) {
   const { close, project, names, readAt, notice } = props;
   const nameOf = (id: string) => names[id] ?? 'someone';
   const lastWorkday = Math.max(1, ...close.tasks.map((t) => t.workday ?? 1));
   const anySample = close.tasks.some((t) => t.sample);
   const waiting = close.tasks.filter((t) => t.state === 'awaiting-signoff' && t.prepared?.accountId !== props.viewer);
+  const todayDay = close.days.find((d) => d.workday === close.todayWorkday);
+  const weekend = isWeekend(close.today);
 
   return (
     <>
       <header className="field">
         <div className="top">
           <span className="brand">Cloture</span>
+          <span className="rule">{RULE}</span>
           <span className="period">
             Close of {monthYear(close.periodEnd)} · {project.name} ({project.key})
           </span>
@@ -43,62 +74,71 @@ export function Close(props: Props) {
             Change project
           </button>
         </div>
+
         <div className="hero">
-          <div className="wdblock">
-            <div className="wd">
-              <span className="big" aria-hidden="true">
-                {close.todayWorkday < 0 ? `−${-close.todayWorkday}` : close.todayWorkday}
+          <div className="wd">
+            <span className="big" aria-hidden="true">
+              {close.todayWorkday < 0 ? `−${-close.todayWorkday}` : close.todayWorkday}
+            </span>
+            <div>
+              <span className="of">
+                {close.todayWorkday > 0 ? `Workday ${close.todayWorkday} of ${lastWorkday}` : `Workday ${workdayName(close.todayWorkday)}`}
               </span>
-              <div>
-                <span className="of">
-                  {close.todayWorkday > 0 ? `Workday ${close.todayWorkday} of ${lastWorkday}` : `Workday ${workdayName(close.todayWorkday)}`}
-                </span>
-                <span className="date">{longDate(close.today)}</span>
-              </div>
+              <span className="date">
+                {longDate(close.today)}
+                {weekend && todayDay && ` · weekend, ${workdayName(todayDay.workday)} is ${weekdayDate(todayDay.date)}`}
+              </span>
             </div>
-            <dl className="counts">
-              <div className="c-signed">
-                <dt>Signed off</dt>
-                <dd>{close.counts.signedOff}</dd>
-              </div>
-              <div className="c-awaiting">
-                <dt>Awaiting</dt>
-                <dd>{close.counts.awaiting}</dd>
-              </div>
-              <div className="c-refused">
-                <dt>Refused</dt>
-                <dd>{close.counts.refusals}</dd>
-              </div>
-              <div className="c-blocked">
-                <dt>Blocked</dt>
-                <dd>{close.counts.blocked}</dd>
-              </div>
-            </dl>
           </div>
-          <Chain {...props} nameOf={nameOf} />
+          <div className="headline">
+            <h1>{close.headline.title}</h1>
+            <p className="sub">{close.headline.detail}</p>
+          </div>
         </div>
-        <p className="read">
-          Tasks read from Jira at {clock(readAt)} · sign-offs from Cloture’s ledger
-          {anySample && ' · sample close: tasks labelled cloture-demo were created by Cloture in Jira'}
-        </p>
+
+        <Chain {...props} nameOf={nameOf} />
+
+        <div className="fieldfoot">
+          <dl className="counts">
+            <div className="c-signed">
+              <dt>Signed off</dt>
+              <dd>{close.counts.signedOff}</dd>
+            </div>
+            <div className="c-awaiting">
+              <dt>Awaiting a second person</dt>
+              <dd>{close.counts.awaiting}</dd>
+            </div>
+            <div className="c-refused">
+              <dt>Self sign-offs refused</dt>
+              <dd>{close.counts.refusals}</dd>
+            </div>
+            <div className="c-blocked">
+              <dt>Blocked</dt>
+              <dd>{close.counts.blocked}</dd>
+            </div>
+          </dl>
+          <p className="read">
+            Tasks read from Jira at {clock(readAt)} · sign-offs from Cloture’s ledger
+            {anySample && ' · sample close: tasks labelled cloture-demo were created by Cloture in Jira'}
+          </p>
+        </div>
       </header>
 
-      <main>
-        {notice && (
-          <p className={`notice ${notice.tone}`} role={notice.tone === 'refused' ? 'alert' : 'status'}>
-            {notice.text}
-          </p>
-        )}
-        <aside className="panel" aria-labelledby="waiting-h">
+      <main aria-busy={props.busyKey !== null}>
+        <div className="notice-slot" aria-live="polite" aria-atomic="true">
+          {notice && <p className={`notice ${notice.tone}`}>{notice.text}</p>}
+        </div>
+
+        <section className={`panel${waiting.length === 0 ? ' quiet' : ''}`} aria-labelledby="waiting-h">
           <h2 id="waiting-h">Waiting for your sign-off</h2>
           {waiting.length === 0 ? (
-            <p>Nothing is waiting for you right now.</p>
+            <p>Nothing is waiting for you. Tasks you prepared need someone else.</p>
           ) : (
             <ul>
               {waiting.map((t) => (
                 <li key={t.id}>
                   <div>
-                    <span className="k">{t.key}</span>
+                    <KeyLink k={t.key} />
                     <strong>{t.summary}</strong>
                     <span>
                       Prepared by {nameOf(t.prepared?.accountId ?? '')}
@@ -109,6 +149,7 @@ export function Close(props: Props) {
                     type="button"
                     className={`btn${t.id === close.frontId ? ' primary' : ''}`}
                     disabled={props.busyKey !== null}
+                    aria-label={`Sign off ${t.key}`}
                     onClick={() => props.onAct('signOff', t.key)}
                   >
                     {props.busyKey === t.key ? 'Signing…' : 'Sign off'}
@@ -117,16 +158,27 @@ export function Close(props: Props) {
               ))}
             </ul>
           )}
-        </aside>
+        </section>
 
-        <section className="calendar" aria-label="Close calendar">
-          <Legend />
+        <section className="calendar" aria-labelledby="cal-h">
+          <div className="calhead">
+            <h2 id="cal-h">The close by workday</h2>
+            <Legend />
+          </div>
           <table>
+            <caption className="visually-hidden">
+              Close tasks for {monthYear(close.periodEnd)}, with the workday each is due and its sign-off
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Task</th>
                 {close.days.map((d) => (
-                  <th key={d.workday} scope="col" className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}>
+                  <th
+                    key={d.workday}
+                    scope="col"
+                    className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}
+                    aria-current={d.workday === close.todayWorkday ? 'date' : undefined}
+                  >
                     <span>{workdayName(d.workday)}</span>
                     <small>{shortDate(d.date)}</small>
                   </th>
@@ -137,16 +189,22 @@ export function Close(props: Props) {
             <tbody>
               {close.tasks.map((t) => (
                 <tr key={t.id}>
-                  <td className="t">
-                    <span className="k">{t.key}</span>
+                  <th scope="row" className="t">
+                    <KeyLink k={t.key} />
                     <span className="title">{t.summary}</span>
                     {t.entity && <span className="e">{t.entity}</span>}
-                  </td>
+                  </th>
                   {close.days.map((d) => (
                     <td key={d.workday} className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}>
-                      {spanAt(t, d.workday, close) && <i className="span" />}
+                      {spanAt(t, d.workday, close) && <i className="span" aria-hidden="true" />}
                       {t.workday === d.workday && (
-                        <b className={`mk ${t.state}${t.onCriticalPath ? ' crit' : ''}`} title={`Due ${shortDate(d.date)}`} />
+                        <>
+                          <b className={`mk ${t.state}${t.onCriticalPath ? ' crit' : ''}`} aria-hidden="true" />
+                          <span className="visually-hidden">
+                            Due {workdayName(d.workday)}
+                            {t.onCriticalPath ? ', critical path' : ''}
+                          </span>
+                        </>
                       )}
                     </td>
                   ))}
@@ -159,21 +217,25 @@ export function Close(props: Props) {
           </table>
         </section>
 
-        <section className="days" aria-label="Close tasks by workday">
-          <Legend />
+        <section className="days" aria-labelledby="days-h">
+          <div className="calhead">
+            <h2 id="days-h">The close by workday</h2>
+            <Legend />
+          </div>
           {groupByDay(close).map(({ id, wd, date, tasks, today }) => (
-            <section className="day" key={id}>
-              <h3>
+            <section className={`day${today ? ' today' : ''}`} key={id} aria-labelledby={`day-${id}`}>
+              <h3 id={`day-${id}`}>
                 {wd ? <span className="wdn">{wd}</span> : null}
                 {date}
-                {today && ' · today'}
+                {today && <span className="todaytag">today</span>}
               </h3>
               <ul>
                 {tasks.map((t) => (
                   <li key={t.id}>
                     <div className="mt">
-                      <span className="k">{t.key}</span>
+                      <KeyLink k={t.key} />
                       {t.entity && <span className="e">{t.entity}</span>}
+                      {t.onCriticalPath && <span className="crittag">critical path</span>}
                       <span className="title">{t.summary}</span>
                     </div>
                     <SignOffCell task={t} {...props} nameOf={nameOf} />
@@ -188,83 +250,116 @@ export function Close(props: Props) {
   );
 }
 
-function Chain(props: Props & { nameOf: (id: string) => string }) {
+function Chain(props: Named) {
   const { close, nameOf, viewer } = props;
   const byId = new Map(close.tasks.map((t) => [t.id, t]));
   const path = close.criticalPath.map((id) => byId.get(id)).filter((t): t is TaskView => t !== undefined);
   const frontAt = close.frontId ? path.findIndex((t) => t.id === close.frontId) : path.length - 1;
   const start = Math.max(0, Math.min(frontAt - 1, path.length - 4));
   const shown = path.slice(start, start + 4);
+  if (shown.length === 0) return null;
 
   return (
-    <section className="chain" aria-label="Critical path">
-      <h1>
-        {close.headline.title} <span className="sub">{close.headline.detail}</span>
-      </h1>
-      {shown.length > 0 && (
-        <ol className="nodes">
-          {shown.map((t) => {
-            const isFront = t.id === close.frontId;
-            const refused = props.refusedKey === t.key && t.state === 'awaiting-signoff';
-            const tone = refused ? 'refused' : t.state === 'signed-off' ? 'signed' : t.state === 'ready' ? 'ready' : t.state === 'awaiting-signoff' ? 'awaiting' : 'blocked';
-            const preparer = t.prepared ? nameOf(t.prepared.accountId) : '';
-            const mine = t.prepared?.accountId === viewer;
-            return (
-              <li key={t.id} className={`node ${tone}${isFront ? ' front' : ''}`}>
-                <div className={`sealbox${props.landKey === t.key ? ' land' : ''}`}>
-                  {t.state === 'signed-off' && t.signedOff ? (
-                    <Seal
-                      state="signed"
-                      initials={initialsOf(nameOf(t.signedOff.accountId))}
-                      ring={shortDate(t.signedOff.at.slice(0, 10)).toUpperCase()}
-                      label={`Signed off by ${nameOf(t.signedOff.accountId)}`}
-                    />
-                  ) : refused ? (
-                    <Seal state="refused" initials={initialsOf(preparer)} label={`Refused: ${preparer} prepared this task`} />
-                  ) : t.state === 'awaiting-signoff' ? (
-                    <Seal state="empty" label="Awaiting sign-off" />
-                  ) : (
-                    <span className="pend">{t.workday !== null ? workdayName(t.workday) : '—'}</span>
+    <section className="chain" aria-labelledby="chain-h">
+      <h2 id="chain-h" className="chainhead">
+        Critical path
+        <span>
+          {path.length === shown.length ? `${path.length} ${path.length === 1 ? 'task' : 'tasks'}` : `${shown.length} of ${path.length} tasks`}
+        </span>
+      </h2>
+      <ol className="nodes">
+        {shown.map((t) => {
+          const isFront = t.id === close.frontId;
+          const preparer = t.prepared ? nameOf(t.prepared.accountId) : '';
+          const mine = t.prepared?.accountId === viewer;
+          // A refusal stays on record in the ledger, so the seal still shows it after a reload.
+          const refused = t.state === 'awaiting-signoff' && (props.refusedKey === t.key || t.refusals > 0);
+          const tone = refused
+            ? 'refused'
+            : t.state === 'signed-off'
+              ? 'signed'
+              : t.state === 'ready'
+                ? 'ready'
+                : t.state === 'awaiting-signoff'
+                  ? 'awaiting'
+                  : 'blocked';
+          return (
+            <li key={t.id} className={`node ${tone}${isFront ? ' front' : ''}`} aria-current={isFront ? 'step' : undefined}>
+              <div className={`sealbox${props.landKey === t.key ? ' land' : ''}`}>
+                {t.state === 'signed-off' && t.signedOff ? (
+                  <Seal
+                    state="signed"
+                    initials={initialsOf(nameOf(t.signedOff.accountId))}
+                    ring={shortDate(t.signedOff.at.slice(0, 10)).toUpperCase()}
+                    label={`Signed off by ${nameOf(t.signedOff.accountId)}`}
+                  />
+                ) : refused ? (
+                  <Seal state="refused" initials={initialsOf(preparer)} label={`Refused: ${preparer} prepared this task and tried to sign it off`} />
+                ) : t.state === 'awaiting-signoff' ? (
+                  <Seal state="empty" label="Awaiting sign-off" />
+                ) : (
+                  <span className="pend" aria-hidden="true">
+                    {t.workday !== null ? workdayName(t.workday) : '—'}
+                  </span>
+                )}
+              </div>
+              <div className="nt">
+                <span className="nwd">
+                  {t.workday !== null && t.dueDate && (
+                    <>
+                      <span className="nwdn">{workdayName(t.workday)}</span> {weekdayDate(t.dueDate)} ·{' '}
+                    </>
                   )}
-                </div>
-                <div className="nt">
-                  <span className="nwd">
-                    {t.workday !== null && t.dueDate ? `${workdayName(t.workday)} · ${weekdayDate(t.dueDate)} · ` : ''}
-                    {t.key}
-                  </span>
-                  <strong>{t.summary}</strong>
-                  <span className="ns">
-                    {refused
-                      ? `Refused: you prepared ${t.key}. Someone else has to sign it off.`
-                      : t.state === 'signed-off' && t.signedOff
-                        ? `Signed off by ${nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`
-                        : t.state === 'awaiting-signoff'
-                          ? mine
-                            ? 'You prepared this, so someone else has to sign it off.'
-                            : `Prepared by ${preparer}. Anyone but ${preparer} can sign it off.`
-                          : t.state === 'ready'
-                            ? 'Ready: can be prepared now'
-                            : `Waits on ${t.openBlockers.join(', ')}`}
-                  </span>
-                  {isFront && <FrontActions task={t} mine={mine} refused={refused} {...props} />}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+                  <KeyLink k={t.key} className="fk" />
+                </span>
+                <strong>{t.summary}</strong>
+                <span className="ns">{nodeStatus(t, { refused, mine, preparer, nameOf, justRefused: props.refusedKey === t.key })}</span>
+                {isFront && <FrontActions task={t} mine={mine} {...props} />}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
 
-function FrontActions({ task, mine, refused, busyKey, onAct }: Props & { task: TaskView; mine: boolean; refused: boolean }) {
+function nodeStatus(
+  t: TaskView,
+  o: { refused: boolean; mine: boolean; preparer: string; nameOf: (id: string) => string; justRefused: boolean },
+): string {
+  if (o.refused) {
+    const who = o.mine ? 'you' : o.preparer;
+    const tried = o.justRefused ? 'just tried to sign it off' : `tried to sign it off ${times(Math.max(1, t.refusals))}`;
+    return `Refused: ${who} prepared it and ${tried}. Anyone else can sign it off.`;
+  }
+  if (t.state === 'signed-off' && t.signedOff) return `Signed off by ${o.nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`;
+  if (t.state === 'awaiting-signoff') {
+    return o.mine ? 'You prepared this, so someone else has to sign it off.' : `Prepared by ${o.preparer}. Anyone but ${o.preparer} can sign it off.`;
+  }
+  if (t.state === 'ready') return 'Ready to prepare now';
+  return `Waits on ${keyList(t.openBlockers)}`;
+}
+
+function FrontActions({ task, mine, busyKey, onAct }: Props & { task: TaskView; mine: boolean }) {
   const busy = busyKey !== null;
-  if (task.state === 'awaiting-signoff' && !refused) {
+  if (task.state === 'awaiting-signoff') {
     return (
       <div className="actions">
-        <button type="button" className={`btn ${mine ? 'secondary' : 'primary'}`} disabled={busy} onClick={() => onAct('signOff', task.key)}>
+        <button
+          type="button"
+          className={`btn ${mine ? 'secondary' : 'primary'}`}
+          disabled={busy}
+          aria-describedby={mine ? `why-${task.id}` : undefined}
+          onClick={() => onAct('signOff', task.key)}
+        >
           {busyKey === task.key ? 'Signing…' : `Sign off ${task.key}`}
         </button>
+        {mine && (
+          <span className="why" id={`why-${task.id}`}>
+            Cloture will refuse: you prepared it.
+          </span>
+        )}
       </div>
     );
   }
@@ -280,13 +375,14 @@ function FrontActions({ task, mine, refused, busyKey, onAct }: Props & { task: T
   return null;
 }
 
-function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey }: Props & { task: TaskView; nameOf: (id: string) => string }) {
+function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey, refusedKey }: Named & { task: TaskView }) {
   const preparer = t.prepared ? nameOf(t.prepared.accountId) : '';
   const canSign = t.state === 'awaiting-signoff' && t.prepared?.accountId !== viewer;
+  const refused = t.state === 'awaiting-signoff' && (t.refusals > 0 || refusedKey === t.key);
   return (
     <div className="so">
       {t.state === 'signed-off' && t.signedOff ? (
-        <span className={landKey === t.key ? 'sealbox land' : ''}>
+        <span className={`sealbox-sm${landKey === t.key ? ' land' : ''}`}>
           <Seal
             state="signed"
             initials={initialsOf(nameOf(t.signedOff.accountId))}
@@ -294,6 +390,8 @@ function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey }: Props
             label={`Signed off by ${nameOf(t.signedOff.accountId)}`}
           />
         </span>
+      ) : refused ? (
+        <Seal state="refused" initials={initialsOf(preparer)} label={`Refused: ${preparer} prepared this task and tried to sign it off`} />
       ) : t.state === 'awaiting-signoff' ? (
         <Seal state="empty" label="Awaiting sign-off" />
       ) : null}
@@ -311,20 +409,17 @@ function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey }: Props
             : t.state === 'awaiting-signoff'
               ? `Needs a sign-off from anyone but ${preparer}`
               : t.state === 'blocked'
-                ? `Blocked by ${t.openBlockers.join(', ')}`
+                ? `Blocked by ${keyList(t.openBlockers)}`
                 : 'Ready to prepare'}
         </span>
-        {t.refusals > 0 && t.state !== 'signed-off' && (
-          <span className="refusals">
-            Refused {t.refusals === 1 ? 'once' : `${t.refusals} times`}: the preparer tried to sign it off
-          </span>
-        )}
+        {t.refusals > 0 && t.state !== 'signed-off' && <span className="refusals">Self sign-off refused {times(t.refusals)}</span>}
         {(canSign || t.state === 'ready') && (
           <span className="rowact">
             <button
               type="button"
               className="btn small"
               disabled={busyKey !== null}
+              aria-label={canSign ? `Sign off ${t.key}` : `Mark ${t.key} prepared`}
               onClick={() => onAct(canSign ? 'signOff' : 'prepare', t.key)}
             >
               {busyKey === t.key ? 'Saving…' : canSign ? 'Sign off' : 'Mark prepared'}

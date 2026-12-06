@@ -1,4 +1,11 @@
-/* The close page. Phone first; the desktop layout starts at 64rem. */
+/*
+ * The close page. Phone first. The page lives in Jira's iframe, so widths are
+ * the iframe's, not the window's: about 44rem beside Jira's sidebar on a
+ * 1024 px laptop, 70rem on a 1440 px screen.
+ *   base   phone: one column, the chain drawn downwards
+ *   40rem  roomier field; counts in one row
+ *   64rem  numeral beside the headline; the chain runs across the field; the calendar becomes a table
+ */
 *,
 *::before,
 *::after {
@@ -16,6 +23,14 @@ body {
   line-height: 1.5;
   font-variant-numeric: tabular-nums lining-nums;
 }
+::selection {
+  background: var(--close-field);
+  color: var(--close-field-ink);
+}
+.field ::selection {
+  background: var(--close-field-ink);
+  color: var(--close-field);
+}
 a {
   color: inherit;
   text-underline-offset: 0.2em;
@@ -23,6 +38,10 @@ a {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  border-radius: 2px;
+}
+.field :focus-visible {
+  outline-color: var(--field-focus);
 }
 .visually-hidden {
   position: absolute;
@@ -31,6 +50,10 @@ a {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+code {
+  font-family: var(--font-key);
+  font-size: 0.9375em;
 }
 
 /* ---- Buttons ---- */
@@ -42,18 +65,28 @@ a {
   min-height: 44px;
   padding: 0.5rem 1.125rem;
   border-radius: 4px;
-  border: 1px solid var(--page-rule);
+  border: 1px solid var(--control-border);
   background: var(--page-surface);
   color: var(--page-ink);
   cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    transform 120ms ease-out;
 }
 .btn:hover {
-  border-color: var(--page-muted);
+  border-color: var(--page-ink);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .btn.primary {
   background: var(--close-field);
   color: var(--close-field-ink);
   border-color: var(--close-field);
+}
+.btn.primary:hover {
+  background: color-mix(in oklab, var(--close-field) 86%, black);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -64,18 +97,56 @@ a {
   color: var(--close-field);
   border-color: var(--close-field-ink);
 }
+.field .btn.primary:hover {
+  background: color-mix(in oklab, var(--close-field-ink) 88%, var(--close-field));
+}
 .field .btn.secondary {
   background: transparent;
   color: var(--close-field-ink);
-  border-color: var(--close-field-rule);
+  border-color: var(--close-field-line);
+}
+.field .btn.secondary:hover {
+  border-color: var(--close-field-ink);
 }
 .btn.small {
   min-height: 36px;
   padding: 0.25rem 0.75rem;
   font-size: 0.875rem;
 }
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
 
-/* ---- The field: workday, counts, headline, critical path ---- */
+/* A task key: opens the work item in Jira. Looks like the key it is, acts like a link. */
+.keylink {
+  font: inherit;
+  font-family: var(--font-key);
+  font-size: 0.875rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 24px;
+  color: var(--page-muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+.keylink:hover {
+  color: var(--page-ink);
+  text-decoration-color: currentColor;
+}
+.field .keylink {
+  color: var(--close-field-muted);
+  font-size: inherit;
+}
+.field .keylink:hover {
+  color: var(--close-field-ink);
+}
+
+/* ---- The field: rule, workday, headline, critical path, counts ---- */
 .field {
   background: var(--close-field);
   color: var(--close-field-ink);
@@ -92,16 +163,22 @@ a {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+.rule {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+}
 .period {
   color: var(--close-field-muted);
+  flex-basis: 100%;
 }
 .linkbtn {
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   background: none;
   border: 0;
-  padding: 0.25rem 0;
-  min-height: 32px;
+  padding: 0;
+  min-height: 24px;
   color: var(--close-field-muted);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -112,8 +189,8 @@ a {
 }
 .hero {
   display: grid;
-  gap: 1.25rem;
-  margin-top: 0.75rem;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 .wd {
   display: flex;
@@ -122,14 +199,14 @@ a {
 }
 .big {
   font-family: var(--font-display);
-  font-size: clamp(5rem, 4rem + 5vw, 9rem);
+  font-size: clamp(5rem, 4rem + 5vw, 8.5rem);
   line-height: 0.8;
   font-weight: 300;
   letter-spacing: -0.04em;
 }
 .of {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
   font-weight: 500;
   line-height: 1.15;
   display: block;
@@ -137,57 +214,42 @@ a {
 .date {
   color: var(--close-field-muted);
   display: block;
+  text-wrap: pretty;
 }
-.counts {
-  display: flex;
-  gap: 1.25rem;
-  margin: 1rem 0 0;
-  flex-wrap: wrap;
-}
-.counts div {
-  display: grid;
-  padding-left: 0.625rem;
-  border-left: 3px solid var(--count-mark, var(--close-field-rule));
-}
-.counts dt {
-  font-size: 0.8125rem;
-  color: var(--close-field-muted);
-}
-.counts dd {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.1;
-}
-.counts .c-signed {
-  --count-mark: var(--field-signed);
-}
-.counts .c-awaiting {
-  --count-mark: var(--field-awaiting);
-}
-.counts .c-refused {
-  --count-mark: var(--field-refused);
-}
-.counts .c-blocked {
-  --count-mark: var(--field-blocked);
-}
-
-.chain h1 {
+.headline h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.125rem);
-  line-height: 1.2;
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  line-height: 1.1;
   font-weight: 600;
-  margin: 0 0 0.75rem;
-  max-width: 34ch;
+  letter-spacing: -0.01em;
+  margin: 0;
+  max-width: 24ch;
   text-wrap: balance;
 }
-.chain h1 .sub {
-  display: block;
-  font-family: var(--font-text);
+.headline .sub {
+  color: var(--close-field-muted);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  margin: 0.5rem 0 0;
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+.chain {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--close-field-rule);
+}
+.chainhead {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.chainhead span {
   font-weight: 400;
   color: var(--close-field-muted);
-  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-  margin-top: 0.25rem;
-  text-wrap: pretty;
 }
 .nodes {
   list-style: none;
@@ -197,10 +259,10 @@ a {
 }
 .node {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: 0.75rem;
   position: relative;
-  padding-bottom: 1rem;
+  padding-bottom: 1.25rem;
 }
 .node:not(:last-child)::before {
   content: '';
@@ -208,7 +270,7 @@ a {
   left: 2.25rem;
   top: 4.5rem;
   bottom: 0;
-  border-left: 2px dashed var(--close-field-rule);
+  border-left: 2px dashed var(--close-field-line);
 }
 .node.signed:not(:last-child)::before {
   border-left-style: solid;
@@ -228,7 +290,7 @@ a {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 50%;
-  border: 1.5px dashed var(--close-field-rule);
+  border: 1.5px dashed var(--close-field-line);
   display: grid;
   place-items: center;
   font-size: 0.8125rem;
@@ -236,9 +298,8 @@ a {
   color: var(--close-field-muted);
 }
 .node.ready .pend {
-  border: 1.5px solid var(--field-signed);
+  border: 2px solid var(--field-signed);
   color: var(--field-signed);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--field-signed) 22%, transparent);
 }
 .node.awaiting .pend {
   border: 1.5px solid var(--field-awaiting);
@@ -252,19 +313,23 @@ a {
   min-width: 0;
 }
 .nwd {
-  overflow-wrap: anywhere;
   font-family: var(--font-key);
   font-size: 0.8125rem;
   color: var(--close-field-muted);
 }
+.nwdn {
+  color: var(--close-field-ink);
+}
 .nt strong {
   font-size: 1.0625rem;
   font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .ns {
   font-size: 0.9375rem;
   color: var(--close-field-muted);
+  text-wrap: pretty;
 }
 .node.ready .ns {
   color: var(--field-signed);
@@ -272,22 +337,32 @@ a {
 }
 .front .nt strong {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
 }
 .front.awaiting .ns {
   color: var(--field-awaiting);
 }
-.front.refused .ns {
+.node.refused .ns {
   color: var(--field-refused);
 }
 .front.signed .ns {
   color: var(--close-field-ink);
 }
 .nt .actions {
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.front .btn {
+  white-space: normal;
+  text-align: start;
+}
+.why {
+  font-size: 0.875rem;
+  color: var(--close-field-muted);
 }
 .field .seal.empty {
   color: var(--field-awaiting);
@@ -298,10 +373,56 @@ a {
 .field .seal.refused {
   color: var(--field-refused);
 }
+
+.fieldfoot {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--close-field-rule);
+  display: grid;
+  gap: 0.75rem;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.counts div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-left: 0.625rem;
+  border-left: 3px solid var(--count-mark, var(--close-field-line));
+}
+.counts dt {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--close-field-muted);
+}
+.counts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 500;
+}
+.counts .c-signed {
+  --count-mark: var(--field-signed);
+}
+.counts .c-awaiting {
+  --count-mark: var(--field-awaiting);
+}
+.counts .c-refused {
+  --count-mark: var(--field-refused);
+}
+.counts .c-blocked {
+  --count-mark: var(--field-blocked);
+}
 .read {
   font-size: 0.8125rem;
   color: var(--close-field-muted);
-  margin: 1rem 0 0;
+  margin: 0;
+  text-wrap: pretty;
 }
 
 /* ---- Seal ---- */
@@ -366,8 +487,12 @@ a {
 .seal.empty .i {
   stroke-dasharray: 2 2;
 }
+.so .seal {
+  width: 52px;
+  height: 52px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sealbox.land .seal {
+  .land .seal {
     animation: stamp 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
   }
   @keyframes stamp {
@@ -382,21 +507,41 @@ a {
   }
 }
 
-/* ---- Main: waiting list, calendar ---- */
+/* ---- Main: notice, waiting list, calendar ---- */
 main {
   padding: 1rem;
 }
+.notice-slot:empty {
+  display: none;
+}
 .notice {
-  border-left: 3px solid var(--path-critical);
+  border: 1px solid var(--page-rule);
+  border-left-width: 1px;
   background: var(--page-surface);
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem 0.75rem 2.25rem;
   margin: 0 0 1rem;
+  border-radius: 4px;
+  position: relative;
+}
+.notice::before {
+  content: '';
+  position: absolute;
+  left: 0.875rem;
+  top: 1.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--path-critical);
 }
 .notice.refused {
   border-color: var(--stamp-refused);
+  color: var(--stamp-refused);
 }
-.notice.ok {
-  border-color: var(--stamp-signed);
+.notice.refused::before {
+  background: var(--stamp-refused);
+}
+.notice.ok::before {
+  background: var(--stamp-signed);
 }
 .panel {
   background: var(--page-surface);
@@ -408,6 +553,7 @@ main {
 .panel h2 {
   font-family: var(--font-display);
   font-size: 1.25rem;
+  line-height: 1.2;
   margin: 0 0 0.5rem;
   font-weight: 600;
 }
@@ -430,6 +576,7 @@ main {
 }
 .panel li div {
   display: grid;
+  justify-items: start;
   gap: 0.125rem;
   min-width: 0;
 }
@@ -439,12 +586,8 @@ main {
 }
 .k {
   font-family: var(--font-key);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--page-muted);
-  text-decoration: none;
-}
-.k:hover {
-  text-decoration: underline;
 }
 .e {
   font-family: var(--font-key);
@@ -452,13 +595,25 @@ main {
   color: var(--page-muted);
   margin-left: 0.375rem;
 }
+.calhead {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+.calhead h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0;
+}
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   font-size: 0.8125rem;
   color: var(--page-muted);
-  margin: 0 0 0.75rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -493,6 +648,7 @@ main {
 }
 .sotext {
   display: grid;
+  justify-items: start;
   gap: 0.125rem;
   font-size: 0.875rem;
 }
@@ -517,6 +673,7 @@ main {
 }
 .refusals {
   color: var(--stamp-refused);
+  font-weight: 600;
 }
 .rowact {
   margin-top: 0.375rem;
@@ -526,9 +683,12 @@ main {
   display: grid;
 }
 .day {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 .day h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 0.25rem;
@@ -538,7 +698,21 @@ main {
 .day h3 .wdn {
   font-family: var(--font-key);
   color: var(--path-critical);
-  margin-right: 0.375rem;
+}
+.todaytag,
+.crittag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0 0.375rem;
+  border-radius: 3px;
+  border: 1px solid var(--path-critical);
+  color: var(--path-critical);
+}
+.crittag {
+  margin-left: 0.375rem;
+}
+.day.today h3 {
+  border-bottom-color: var(--path-critical);
 }
 .day ul {
   list-style: none;
@@ -559,28 +733,44 @@ main {
 .calendar {
   display: none;
 }
-.foot {
-  font-size: 0.8125rem;
-  color: var(--page-muted);
-  margin-top: 1rem;
-}
 
 /* ---- Whole-page states ---- */
+.field.band {
+  padding-bottom: 1rem;
+}
 .state-page {
-  max-width: 40rem;
+  max-width: 44rem;
   padding: 2rem 1rem;
   display: grid;
   gap: 0.75rem;
 }
 .state-page h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  line-height: 1.2;
-  margin: 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+  text-wrap: balance;
 }
 .state-page p {
   margin: 0;
-  max-width: 60ch;
+  max-width: 62ch;
+}
+.state-page .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.hint {
+  color: var(--page-muted);
+  font-size: 0.875rem;
+}
+.hint:empty {
+  display: none;
+}
+.err,
+[role='alert'] {
+  color: var(--stamp-refused);
 }
 .setup {
   display: flex;
@@ -599,61 +789,110 @@ main {
   min-height: 44px;
   padding: 0.375rem 0.625rem;
   border-radius: 4px;
-  border: 1px solid var(--page-muted);
+  border: 1px solid var(--control-border);
   background: var(--page-surface);
   color: var(--page-ink);
   width: 10rem;
   text-transform: uppercase;
 }
-[role='alert'] {
-  color: var(--stamp-refused);
+.setup input[aria-invalid='true'] {
+  border-color: var(--stamp-refused);
 }
 
-/* ---- Desktop ---- */
+/* Loading: the field's shape, held while Jira answers. */
+.ghostchain {
+  margin-top: 2rem;
+}
+.ghostchain .bar {
+  display: block;
+  height: 0.75rem;
+  width: 80%;
+  border-radius: 2px;
+  background: var(--close-field-rule);
+  margin-top: 0.5rem;
+}
+.ghostchain .bar.short {
+  width: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ghostchain .pend,
+  .ghostchain .bar {
+    animation: breathe 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* ---- 40rem: roomier field, counts in one row ---- */
+@media (min-width: 40rem) {
+  .field {
+    padding: 1.25rem 1.75rem 1.25rem;
+  }
+  .period {
+    flex-basis: auto;
+  }
+  .top .linkbtn {
+    margin-left: auto;
+  }
+  .counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  main {
+    padding: 1.5rem 1.75rem;
+  }
+  .state-page {
+    padding: 2.5rem 1.75rem;
+  }
+}
+
+/* ---- 64rem: the chain across the field; the calendar as a table ---- */
 @media (min-width: 64rem) {
   .field {
     padding: 1.5rem 2.5rem 1.25rem;
   }
   .hero {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 3rem;
-    align-items: start;
+    align-items: end;
   }
-  .counts {
-    margin-top: 1.5rem;
-    gap: 1.5rem;
-  }
-  .counts dd {
-    font-size: 2.25rem;
+  .wd {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding-right: 3rem;
+    border-right: 1px solid var(--close-field-rule);
   }
   .chain {
-    border-left: 1px solid var(--close-field-rule);
-    padding-left: 3rem;
-    min-width: 0;
+    margin-top: 1.75rem;
   }
   .nodes {
     /* minmax(0, …): a column may shrink below its longest line, so text wraps instead of running into the next node. */
-    grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
     align-items: start;
   }
   .node {
     grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
     grid-template-rows: 6.5rem auto;
     padding: 0;
     align-content: start;
   }
   .node:not(:last-child)::before {
-    left: 4rem;
-    right: -1rem;
+    left: 4.25rem;
+    right: -1.25rem;
     top: 3.25rem;
     bottom: auto;
     border-left: 0;
-    border-top: 2px dashed var(--close-field-rule);
+    border-top: 2px dashed var(--close-field-line);
   }
   .front.node:not(:last-child)::before {
-    left: 7rem;
+    left: 7.25rem;
   }
   .node.signed:not(:last-child)::before {
     border-top-style: solid;
@@ -668,29 +907,47 @@ main {
     width: 6.5rem;
     height: 6.5rem;
   }
+  .fieldfoot {
+    margin-top: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: end;
+    gap: 2rem;
+  }
+  .counts {
+    max-width: 44rem;
+  }
+  .read {
+    text-align: end;
+  }
 
   main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: 2rem;
-    padding: 1.5rem 2.5rem;
+    padding: 1.5rem 2.5rem 2.5rem;
   }
-  main > .notice {
-    grid-column: 1 / -1;
+  .panel.quiet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem;
   }
-  .panel {
-    order: 2;
-    align-self: start;
-    position: sticky;
-    top: 1rem;
+  .panel.quiet h2 {
+    margin: 0;
+    font-size: 1.125rem;
   }
   .days {
     display: none;
   }
   .calendar {
     display: block;
-    order: 1;
     overflow-x: auto;
+  }
+  .calhead {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+  .calhead .legend {
+    justify-content: flex-end;
   }
   table {
     border-collapse: collapse;
@@ -712,15 +969,17 @@ main {
     display: block;
     font-weight: 400;
     color: var(--page-muted);
+    white-space: nowrap;
   }
   th.d,
   td.d {
-    width: 3.5rem;
+    width: 3.75rem;
     text-align: center;
     position: relative;
   }
   th.d span {
     font-family: var(--font-key);
+    white-space: nowrap;
   }
   th.today,
   td.today {
@@ -729,15 +988,17 @@ main {
   th.today span {
     color: var(--path-critical);
   }
+  tbody th,
   tbody td {
     border-bottom: 1px solid var(--page-rule);
-    padding: 0.5rem 0.25rem;
-    height: 4.75rem;
+    padding: 0.625rem 0.25rem;
+    height: 4rem;
+    vertical-align: middle;
   }
   .t {
-    min-width: 15rem;
+    min-width: 14rem;
   }
-  .t .k {
+  .t .keylink {
     display: block;
   }
   .t .title {
@@ -747,6 +1008,20 @@ main {
   .s {
     width: 21rem;
     padding-left: 1rem;
+  }
+  /* The row's action sits beside its status, so a row stays one task tall. */
+  .s .sotext {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+  .s .sotext > * {
+    grid-column: 1;
+  }
+  .s .rowact {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin: 0;
   }
   .mk {
     display: inline-block;
@@ -791,10 +1066,4 @@ main {
   .state-page {
     padding: 3rem 2.5rem;
   }
-}
-
-/* The front action sits in a narrow chain column on desktop: let its label wrap rather than overflow. */
-.front .btn {
-  white-space: normal;
-  text-align: start;
 }

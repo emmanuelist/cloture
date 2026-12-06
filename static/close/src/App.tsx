@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { ActionResult, CloseResult, SaveResult, SeedResult } from '../../../src/domain/contract';
 import { call } from './api';
-import { Close, type Notice } from './Close';
+import { Close, RULE, type Notice } from './Close';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'loaded'; result: CloseResult; readAt: Date };
 
@@ -55,24 +55,21 @@ export function App() {
   }
 
   if (load.state === 'loading') {
-    return (
-      <div className="state-page" role="status">
-        <h1>Reading the close from Jira…</h1>
-        <p>The first load after an update can take up to 40 seconds.</p>
-      </div>
-    );
+    return <Loading />;
   }
   if (load.state === 'error') {
     return (
-      <div className="state-page">
-        <h1>Cloture couldn’t read the close.</h1>
-        <p role="alert">{load.message}</p>
+      <StatePage title="Cloture couldn’t read the close.">
+        <p role="alert" className="err">
+          {load.message}
+        </p>
+        <p>Nothing was changed. Try again; if it keeps failing, check that you can open the close project in Jira.</p>
         <p>
           <button type="button" className="btn primary" onClick={() => void refresh()}>
             Try again
           </button>
         </p>
-      </div>
+      </StatePage>
     );
   }
 
@@ -93,7 +90,14 @@ export function App() {
     );
   }
   if (r.close.tasks.length === 0) {
-    return <Empty projectKey={r.project.key} projectName={r.project.name} onSeeded={() => void refresh()} />;
+    return (
+      <Empty
+        projectKey={r.project.key}
+        projectName={r.project.name}
+        onSeeded={() => void refresh()}
+        onChangeProject={() => setChanging(true)}
+      />
+    );
   }
   return (
     <Close
@@ -143,8 +147,7 @@ function Setup({
   }
 
   return (
-    <div className="state-page">
-      <h1>{missing ? `Cloture can’t find ${missing}.` : current ? 'Change the close project' : 'No close set up yet.'}</h1>
+    <StatePage title={missing ? `Cloture can’t find ${missing}.` : current ? 'Change the close project' : 'No close set up yet.'}>
       <p>
         {missing
           ? `The close project ${missing} was deleted, renamed, or you can't see it. Choose the project that holds the close.`
@@ -153,7 +156,15 @@ function Setup({
       <form className="setup" onSubmit={submit}>
         <label>
           Project key
-          <input value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" placeholder="CLOSE" />
+          <input
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="CLOSE"
+            aria-describedby="setup-hint"
+            aria-invalid={message ? true : undefined}
+          />
         </label>
         <button type="submit" className="btn primary" disabled={busy || key.trim() === ''}>
           {busy ? 'Saving…' : 'Use this project'}
@@ -164,12 +175,29 @@ function Setup({
           </button>
         )}
       </form>
-      {message && <p role="alert">{message}</p>}
-    </div>
+      <p id="setup-hint" className="hint">
+        The key is the short code in front of every work item number, like MEC in MEC-6.
+      </p>
+      {message && (
+        <p role="alert" className="err">
+          {message}
+        </p>
+      )}
+    </StatePage>
   );
 }
 
-function Empty({ projectKey, projectName, onSeeded }: { projectKey: string; projectName: string; onSeeded: () => void }) {
+function Empty({
+  projectKey,
+  projectName,
+  onSeeded,
+  onChangeProject,
+}: {
+  projectKey: string;
+  projectName: string;
+  onSeeded: () => void;
+  onChangeProject: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -188,21 +216,81 @@ function Empty({ projectKey, projectName, onSeeded }: { projectKey: string; proj
   }
 
   return (
-    <div className="state-page">
-      <h1>
-        {projectName} ({projectKey}) has no close tasks yet.
-      </h1>
+    <StatePage title={`${projectName} (${projectKey}) has no close tasks yet.`}>
       <p>
         Add tasks with due dates in {projectKey}, and link them with “blocks” where one waits on another. Or let Cloture
-        add a sample close: 13 real Jira tasks for last month’s close across three entities, labelled{' '}
+        add a sample close: 13 real Jira tasks for last month’s close across three entities and the group, labelled{' '}
         <code>cloture-demo</code> so you can tell them apart and delete them later.
       </p>
-      <p>
+      <p className="row">
         <button type="button" className="btn primary" disabled={busy} onClick={() => void seed()}>
           {busy ? 'Adding 13 tasks to Jira…' : 'Set up a sample close'}
         </button>
+        <button type="button" className="btn" disabled={busy} onClick={onChangeProject}>
+          Use another project
+        </button>
       </p>
-      {message && <p role="alert">{message}</p>}
-    </div>
+      <p className="hint" aria-live="polite">
+        {busy ? 'Creating the tasks and their links in Jira. This takes up to a minute; keep this page open.' : ''}
+      </p>
+      {message && (
+        <p role="alert" className="err">
+          {message}
+        </p>
+      )}
+    </StatePage>
+  );
+}
+
+/** Whole-page states keep the petrol band and the rule, so every state is recognisably Cloture. */
+function StatePage({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <>
+      <header className="field band">
+        <div className="top">
+          <span className="brand">Cloture</span>
+          <span className="rule">{RULE}</span>
+        </div>
+      </header>
+      <main className="state-page">
+        <h1>{title}</h1>
+        {children}
+      </main>
+    </>
+  );
+}
+
+/** Cold loads take 20–40 s after a deploy: hold the shape of the close while Jira answers. */
+function Loading() {
+  return (
+    <>
+      <header className="field loading" aria-busy="true">
+        <div className="top">
+          <span className="brand">Cloture</span>
+          <span className="rule">{RULE}</span>
+        </div>
+        <div className="hero">
+          <div className="wd">
+            <div role="status">
+              <span className="of">Reading the close from Jira…</span>
+              <span className="date">The first load after an update can take up to 40 seconds.</span>
+            </div>
+          </div>
+        </div>
+        <ol className="nodes ghostchain" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i} className="node blocked">
+              <div className="sealbox">
+                <span className="pend" />
+              </div>
+              <div className="nt">
+                <span className="bar" />
+                <span className="bar short" />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </header>
+    </>
   );
 }

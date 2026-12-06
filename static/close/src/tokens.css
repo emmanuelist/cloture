@@ -19,7 +19,9 @@
   --close-field: #0e4d64;
   --close-field-ink: #eef5f7;
   --close-field-muted: #b9d3db;
-  --close-field-rule: #3f7487;
+  --close-field-rule: #3f7487; /* dividers only (decorative) */
+  --close-field-line: #719fb0; /* chain connectors, pending rings, control borders: 3.2:1 on the field */
+  --field-focus: var(--close-field-ink); /* 8.4:1; Jira's blue focus ring is 2:1 on petrol */
   --path-critical: #0e4d64;
 
   /* Page */
@@ -29,12 +31,13 @@
   --page-muted: #55636b;
   --page-rule: #d5dde0;
   --page-today: #e3edf0;
+  --control-border: #7d8b92; /* 3.2:1 on the ground */
   --focus-ring: var(--ds-border-focused, #2f6fe0);
 
   /* Sign-off states on the page */
   --stamp-signed: #1d7348;
   --stamp-awaiting: #8f5600; /* text */
-  --stamp-awaiting-mark: #d99a1e; /* marks and seals */
+  --stamp-awaiting-mark: #b07a10; /* marks and seals: 3.1:1 even on the today column */
   --stamp-refused: #c2412d;
   --stamp-blocked: #55636b;
 
@@ -51,6 +54,7 @@ html[data-color-mode='dark'] {
   --close-field-ink: #e8f1f4;
   --close-field-muted: #a7c4cd;
   --close-field-rule: #2f5f70;
+  --close-field-line: #5f8fa0;
   --path-critical: #7cc3d6;
 
   --page-ground: var(--ds-surface, #101517);
@@ -59,6 +63,7 @@ html[data-color-mode='dark'] {
   --page-muted: #9aaab1;
   --page-rule: #283338;
   --page-today: #1b282d;
+  --control-border: #6a7b83;
 
   --stamp-signed: #6fd3a0;
   --stamp-awaiting: #f0b44c;
