@@ -84,8 +84,8 @@ Looked up on 2026-12-06 with `npm view`, never from memory. Re-check before any 
 
 ## Gate
 `npm run lint` (zero warnings, includes `forge lint`) · `npm run typecheck` · `npm test` ·
-`npm run build`. All green before any milestone closes; CI runs the same on every push, plus a
-gitleaks secrets scan.
+`npm run build` · `forge lint`. All green before any milestone closes. CI runs everything except
+`forge lint` (it needs a logged-in Forge account) on every push, plus a gitleaks secrets scan.
 
 ## Where things live
 | Concern | File |

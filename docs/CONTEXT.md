@@ -39,6 +39,7 @@ touching an integration. Site names and account details are in internal/ (not pu
 12. **Trigger events "may take up to 3 minutes" to reach the app** (trigger docs, 2026-10-09). Never promise "seconds" for the plain-Jira revert until measured.
 13. `forge lint` fails with `valid-resource-required` until the Custom UI build exists: the gate runs it after `npm run build`.
 14. Custom UI CSP: assets only from the resource directory, relative paths, no external scripts/images, inline `<style>`/style attributes blocked unless `permissions.content.styles: ['unsafe-inline']` (which may cost Runs on Atlassian eligibility). React `style={}` goes through the CSSOM and is allowed.
+15. `forge lint` needs a logged-in account (`FORGE_EMAIL` + `FORGE_API_TOKEN`) and asks an analytics question on first run; it can't run in CI without the user's token, so it stays in the local gate.
 11. Deploys occasionally fail once with "gcm_cipher_internal: bad decrypt"; an immediate retry succeeds.
 
 ## Environment
