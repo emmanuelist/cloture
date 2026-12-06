@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-06 15:25 UTC_
+_Last verified: 2026-12-06 17:10 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-08T03:29Z) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** Design bar: capture category references, `impeccable shape`, three concepts, choose by screenshot (M0 item 5)
+**Next action:** Type and palette: three type pairings and three palettes on the seal and chain at 375 and 1440 px, chosen by screenshot (follows D-010); then M1 walking skeleton
 **Blocked on:** nothing. Needed before M2: a second real Atlassian account on the dev site to film a sign-off by someone other than the preparer (user).
 
 ## Works (verified this session)
@@ -11,6 +11,7 @@ _Last verified: 2026-12-06 15:25 UTC_
 |---|---|---|
 | Plain-Jira enforcement: unsigned move to Done reverted + commented, company- and team-managed | 12 timed runs, logs, comments read back | E-006 |
 | First-run setup: choose close project; refuses unknown keys and non-admins (Jira admin accepted) | used it on both sites | E-006 session; `src/index.ts` |
+| Design direction chosen by screenshot: workday numeral, critical-path chain of sign-off seals, colour-coded states | user choice on rendered prototype (375/1440, light/dark) | D-010, E-007 |
 | Gate: eslint, typecheck, 20 tests, build, forge lint · CI green | `npm run gate`; GitHub Actions | CI |
 | Sign-off and enforcement rules as pure functions | 20 unit tests | `src/domain/*.test.ts` |
 

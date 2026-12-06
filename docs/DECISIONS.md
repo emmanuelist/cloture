@@ -63,3 +63,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** `jira:workflowValidator` (preventive, but per-workflow admin setup); flag-only (weaker claim).
 **Consequences:** The limits section says the status shows Done for a few seconds before it returns. Re-measure on the final build (M4).
 **Evidence:** E-006.
+
+## D-010 · Design direction: the close as a chain of sign-off seals across workdays · 2026-12-06 · accepted
+**Context:** M0 requires the design direction locked before UI code. The category's first screens are checklist tables with status pills; preparer/reviewer sign-off appears as small toggles, with no refusal state.
+**Decision:** The Audited Report direction (impeccable concept roll, seed:7d093e4526fbdd57), raised: a petrol field with the workday numeral; a headline naming what blocks the next workday; the critical path drawn as a chain of circular sign-off seals with the one primary action at the front; calendar of workday columns below. Colour carries state with words: green signed off, amber awaiting a second person, red refused, slate blocked; petrol is the close and its path. Chosen by the user from rendered prototypes at 375 and 1440 px, light and dark.
+**Alternatives:** The Workpaper (paper workpaper with Prepared/Reviewed block); Wayfinding to WD5 (signage-yellow terminal); the category standard (checklist table); prototype v1 (calendar table with the seal in a column), judged not strong enough.
+**Consequences:** Direction contract in `.impeccable/surfaces/static-close.md`. Next: three type pairings and three palettes on the seal and chain, chosen by screenshot; fonts bundled for Forge's CSP.
+**Evidence:** E-007.

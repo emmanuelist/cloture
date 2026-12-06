@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/compare.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.325Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/bar/behance/sheet.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.348Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/bar/dribbble/sheet-0.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.370Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/bar/dribbble/sheet-1.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.392Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/bar/dribbble/sheet-2.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.414Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "internal/design/bar/dribbble/sheet-3.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.438Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      },
+      {
+        "rule": "marketing-buzzword",
+        "value": "*",
+        "files": [
+          "internal/design/bar/behance/sheet.html"
+        ],
+        "createdAt": "2026-12-06T16:06:20.460Z",
+        "reason": "Claude: gitignored internal reference contact sheet, never shipped; captions are scraped third-party titles"
+      }
+    ]
+  }
+}
