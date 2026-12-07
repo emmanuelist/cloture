@@ -64,6 +64,23 @@ describe('summarizeForAgent', () => {
     expect(s.tasks.find((t) => t.key === 'MEC-8')).toMatchObject({ due: 'WD2 (2026-12-02)', state: 'blocked', owner: 'Amara Okafor' });
   });
 
+  it('says what each task holds up and what a sign-off would free', () => {
+    // MEC-6 signed off; MEC-5 awaiting sign-off: its sign-off is MEC-8's last open blocker.
+    const s = summary({
+      '6': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } },
+      '5': { prepared: { accountId: AMARA, at } },
+    });
+    expect(s.tasks.find((t) => t.key === 'MEC-5')?.holdsUp).toEqual(['MEC-8']);
+    expect(s.tasks.find((t) => t.key === 'MEC-8')?.holdsUp).toEqual(['MEC-10']);
+    expect(s.awaitingSignOff).toEqual([expect.objectContaining({ key: 'MEC-5', freesWhenSignedOff: ['MEC-8'] })]);
+  });
+
+  it('a sign-off frees nothing while another blocker is still open', () => {
+    const s = summary({ '5': { prepared: { accountId: AMARA, at } } });
+    expect(s.tasks.find((t) => t.key === 'MEC-5')?.holdsUp).toEqual(['MEC-8']);
+    expect(s.awaitingSignOff).toEqual([expect.objectContaining({ key: 'MEC-5', freesWhenSignedOff: [] })]);
+  });
+
   it('reports an empty close without inventing a next step', () => {
     const close = buildClose({ tasks: [], ledger: new Map(), periodEnd: END, today: TODAY, nameOf });
     const s = summarizeForAgent({ project: { key: 'MEC', name: 'Monthly close' }, close, owners: new Map(), nameOf });

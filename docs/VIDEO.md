@@ -26,7 +26,7 @@ the corner: **WD1 Prepared · WD2 Refused · WD3 Plain Jira · WD4 Ask the agent
 |---|---|---|---|
 | 0:00–0:08 | Petrol card. An EP Prepared seal in the first slot; an identical EP seal drops into Signed off and is struck through in red | "Who checked the work? The person who did it." | "At month-end, every task is done by one person and checked by another. On a default Jira workflow, nothing stops them being the same person." (C-8) |
 | 0:08–0:14 | Title | *Month-end close in Jira, where nobody signs off their own work.* | The thesis. (C-1) |
-| 0:14–0:30 | WD1 counter. Cold page: camera from the numeral to the headline to the chain | Numbers as read off the take | "When auditors test a close control, they look for two different people and the time each signed. Cloture puts the close on a workday calendar, in dependency order, and says what is holding it up." (C-10, C-7) |
+| 0:14–0:30 | WD1 counter. Cold page: camera from the numeral to the headline to the chain | Numbers as read off the take | "A close control needs two people: one prepares, another signs off. Cloture records both, and when, on a workday calendar in dependency order." (C-1, C-7) |
 | 0:30–0:38 | Diagram from the README: page, Rovo, Jira board → one rule | "Three ways to finish a task. One rule." | "Every way of finishing a task goes through the same rule." (C-2) |
 | 0:38–0:55 | "Mark CLO-5 prepared"; zoom as the seal lands | "Prepared · you · HH:MM" (from the take) | "The preparer marks it prepared. Cloture records who, and when." (C-7) |
 | 0:55–1:15 | WD2. "Try to sign off CLO-5"; red REFUSED seal at 2× zoom, held 3 s | "Same person: refused." | "The same person signing it off: refused, with the reason." (C-2) |
@@ -47,4 +47,4 @@ the corner: **WD1 Prepared · WD2 Refused · WD3 Plain Jira · WD4 Ask the agent
 Seeding (one 2× insert at most, if it fits), Change project, the calendar table, undo, filters (cut, D-015), architecture beyond the three-ways diagram.
 
 ## Claims to verify before recording
-C-10 (what auditors look for), C-11 (the agent names what a sign-off unblocks), C-12 (refused while a blocker is open, on the recorded build); re-check C-4 and C-9 on the recorded build.
+C-12 (refused while a blocker is open, on the recorded build); re-check C-4 and C-9 on the recorded build.

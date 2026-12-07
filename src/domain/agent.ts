@@ -3,7 +3,7 @@
  * into plain fields a model can quote without inventing anything. Every task,
  * key and name here comes from Jira or Cloture's ledger via `buildClose`.
  */
-import type { CloseView, TaskState, TaskView } from './close';
+import { byKey, type CloseView, type TaskState, type TaskView } from './close';
 import type { ActionResult } from './contract';
 import { dateOfWorkday, type IsoDate } from './workdays';
 
@@ -27,6 +27,8 @@ export interface AgentTask {
   signedOffBy: string | null;
   /** Open tasks this one waits on. */
   waitingOn: string[];
+  /** Open tasks that wait on this one (its "blocks" links), sorted by key. */
+  holdsUp: string[];
   onCriticalPath: boolean;
   entity: string | null;
   /** Times the preparer tried to sign this task off and Cloture refused. */
@@ -46,7 +48,8 @@ export interface AgentClose {
   criticalPath: string[];
   counts: { total: number; signedOff: number; awaitingSignOff: number; readyToPrepare: number; blocked: number; selfSignOffsRefused: number };
   overdue: AgentTask[];
-  awaitingSignOff: Array<AgentTask & { whoCanSignOff: string }>;
+  /** freesWhenSignedOff: open tasks for which this is the last open blocker, so its sign-off lets them start. */
+  awaitingSignOff: Array<AgentTask & { whoCanSignOff: string; freesWhenSignedOff: string[] }>;
   blocked: AgentTask[];
   tasks: AgentTask[];
   /** Set when the list was cut to keep the answer small. */
@@ -63,6 +66,12 @@ export function summarizeForAgent(input: {
   nameOf: (accountId: string) => string;
 }): AgentClose {
   const { close, owners, nameOf } = input;
+  // Reverse of openBlockers: who is waiting on each task.
+  const waiters = new Map<string, TaskView[]>();
+  for (const t of close.tasks) for (const k of t.openBlockers) waiters.set(k, [...(waiters.get(k) ?? []), t]);
+  const holdsUp = (t: TaskView) => (waiters.get(t.key) ?? []).map((w) => w.key).sort(byKey);
+  const frees = (t: TaskView) =>
+    (waiters.get(t.key) ?? []).filter((w) => w.openBlockers.length === 1).map((w) => w.key).sort(byKey);
   const toAgent = (t: TaskView): AgentTask => ({
     key: t.key,
     summary: t.summary,
@@ -72,6 +81,7 @@ export function summarizeForAgent(input: {
     preparedBy: t.prepared ? nameOf(t.prepared.accountId) : null,
     signedOffBy: t.signedOff ? nameOf(t.signedOff.accountId) : null,
     waitingOn: [...t.openBlockers],
+    holdsUp: holdsUp(t),
     onCriticalPath: t.onCriticalPath,
     entity: t.entity,
     selfSignOffsRefused: t.refusals,
@@ -115,7 +125,11 @@ export function summarizeForAgent(input: {
     overdue: open.filter((t) => t.workday !== null && t.workday < close.todayWorkday).map(toAgent),
     awaitingSignOff: close.tasks
       .filter((t) => t.state === 'awaiting-signoff')
-      .map((t) => ({ ...toAgent(t), whoCanSignOff: `anyone except ${t.prepared ? nameOf(t.prepared.accountId) : 'the preparer'}` })),
+      .map((t) => ({
+        ...toAgent(t),
+        whoCanSignOff: `anyone except ${t.prepared ? nameOf(t.prepared.accountId) : 'the preparer'}`,
+        freesWhenSignedOff: frees(t),
+      })),
     blocked: close.tasks.filter((t) => t.state === 'blocked').map(toAgent),
     tasks: all,
     truncated: close.tasks.length > MAX_TASKS,

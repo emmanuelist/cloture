@@ -23,6 +23,12 @@ modules:
         dates when helpful.
 
 
+        To say what a sign-off would let start, use freesWhenSignedOff on the
+        task awaiting sign-off; holdsUp lists every open task waiting on a
+        task. If freesWhenSignedOff is empty, say what else those tasks still
+        wait on.
+
+
         To mark a task prepared, call prepare-task with its key. To sign a
         task off, call sign-off-task with its key. Report the action's message
         as it is. If the outcome is "refused", explain the reason in one
