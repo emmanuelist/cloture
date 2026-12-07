@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { ActionResult, CloseResult, SaveResult, SeedResult } from '../../../src/domain/contract';
 import { call } from './api';
-import { Close, RULE, type Notice } from './Close';
+import { Close, RULE, type ActKind, type Notice } from './Close';
+import { stampDay } from './format';
+import type { TaskView } from '../../../src/domain/close';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'loaded'; result: CloseResult; readAt: Date };
 
@@ -20,6 +22,15 @@ export function App() {
   const [refusedKey, setRefusedKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [changing, setChanging] = useState(false);
+  /** A sign-off waiting for the reviewer to confirm what they are attesting to (F6). */
+  const [confirming, setConfirming] = useState<TaskView | null>(null);
+
+  // The undo offer on a "prepared" notice lasts 30 s; the server allows two minutes for slow links.
+  useEffect(() => {
+    if (!notice?.undo) return;
+    const t = window.setTimeout(() => setNotice((n) => (n === notice ? { ...n, undo: false } : n)), 30_000);
+    return () => window.clearTimeout(t);
+  }, [notice]);
 
   const refresh = useCallback(async () => {
     try {
@@ -64,7 +75,7 @@ export function App() {
     };
   }, []);
 
-  async function act(kind: 'prepare' | 'signOff', key: string) {
+  async function act(kind: ActKind, key: string) {
     acting.current = true;
     setBusyKey(key);
     setNotice(null);
@@ -74,9 +85,14 @@ export function App() {
       if (r.ok) {
         setRefusedKey(null);
         if (kind === 'signOff') setLandKey(key);
-        const did = kind === 'signOff' ? `Signed off ${r.task.key}.` : `${r.task.key} is marked prepared.`;
+        const did =
+          kind === 'signOff'
+            ? `Signed off ${r.task.key}.`
+            : kind === 'prepare'
+              ? `${r.task.key} is marked prepared.`
+              : `${r.task.key} is no longer marked prepared.`;
         const jira = r.jiraMoved ? ` Jira moved it to ${r.task.statusName}.` : '';
-        setNotice({ tone: 'ok', text: r.note ?? `${did}${jira}`, key });
+        setNotice({ tone: 'ok', text: r.note ?? `${did}${jira}`, key, undo: kind === 'prepare' });
       } else {
         if (r.code === 'PREPARER_CANNOT_SIGN_OFF') setRefusedKey(key);
         setNotice({ tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}`, key });
@@ -110,6 +126,17 @@ export function App() {
   }
 
   const r = load.result;
+
+  /** Real sign-offs ask first; the preparer's own attempt goes straight through to be refused (D-014). */
+  const onAct = (kind: ActKind, key: string) => {
+    const t = r.state === 'ready' ? r.close.tasks.find((x) => x.key === key) : undefined;
+    const viewer = r.state === 'ready' ? r.viewer : '';
+    if (kind === 'signOff' && t?.state === 'awaiting-signoff' && t.prepared && t.prepared.accountId !== viewer) {
+      setConfirming(t);
+      return;
+    }
+    void act(kind, key);
+  };
   if (r.state === 'not-set-up' || r.state === 'project-missing' || changing) {
     const current = r.state === 'ready' ? r.project.key : null;
     return (
@@ -143,6 +170,7 @@ export function App() {
     );
   }
   return (
+    <>
     <Close
       project={r.project}
       close={r.close}
@@ -154,9 +182,59 @@ export function App() {
       landKey={landKey}
       refusedKey={refusedKey}
       notice={notice}
-      onAct={(k, key) => void act(k, key)}
+      onAct={onAct}
       onChangeProject={() => setChanging(true)}
     />
+    {confirming && (
+      <ConfirmSignOff
+        task={confirming}
+        preparer={r.names[confirming.prepared?.accountId ?? ''] ?? 'someone'}
+        onClose={(ok) => {
+          const key = confirming.key;
+          setConfirming(null);
+          if (ok) void act('signOff', key);
+        }}
+      />
+    )}
+    </>
+  );
+}
+
+/** A sign-off is an attestation: say what is being signed and by whose preparation, then let the reviewer choose. */
+function ConfirmSignOff({ task, preparer, onClose }: { task: TaskView; preparer: string; onClose: (ok: boolean) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="confirm"
+      aria-labelledby="confirm-h"
+      aria-describedby="confirm-d"
+      onClose={(e) => {
+        const d = e.currentTarget;
+        const ok = d.returnValue === 'sign';
+        d.returnValue = '';
+        onClose(ok);
+      }}
+    >
+      <h1 id="confirm-h">Sign off {task.key}?</h1>
+      <p id="confirm-d">
+        You’re confirming that you reviewed <strong>{task.summary}</strong>, prepared by {preparer}
+        {task.prepared ? ` on ${stampDay(task.prepared.at)}` : ''}. Cloture records your name and the time, then moves it to
+        done in Jira. A sign-off can’t be undone.
+      </p>
+      <form method="dialog" className="row">
+        <button type="submit" value="sign" className="btn primary">
+          Sign off {task.key}
+        </button>
+        <button type="submit" value="cancel" className="btn" autoFocus>
+          Cancel
+        </button>
+      </form>
+    </dialog>
   );
 }
 

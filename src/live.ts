@@ -20,7 +20,7 @@ import {
   type JiraTask,
 } from './jira';
 import type { LedgerDeps } from './ledger';
-import { getLedger, getSettings, recordRefusal, recordStep } from './storage';
+import { getLedger, getSettings, recordRefusal, recordStep, removeStep } from './storage';
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -45,6 +45,7 @@ export async function ledgerDeps(): Promise<LedgerDeps> {
     ledger: getLedger,
     recordStep,
     recordRefusal,
+    removeStep,
   };
 }
 

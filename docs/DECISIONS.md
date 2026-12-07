@@ -98,3 +98,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Remove the button for the preparer (the refusal is then shown only through Rovo and plain Jira); keep it unchanged.
 **Consequences:** Sign-off remains one click with no reversal until F6 is decided.
 **Evidence:** the critique snapshot above; E-016.
+
+## D-015 · Sign-off asks first; "prepared" can be undone briefly; the calendar draws the critical path · 2026-12-07 · accepted
+**Context:** D-014 left F6 (no confirm, no undo) and F10 (the calendar draws no dependencies) for the user.
+**Decision:** Chosen by the user. (1) A real sign-off on the page opens a modal that names the task and its preparer and says a sign-off can't be undone; Cancel has focus. The preparer's own "Try to sign off" skips it, so the refusal still shows in one click. Rovo already shows its own Confirm card. (2) "Mark prepared" offers Undo for 30 s on the page; the server allows it for 2 minutes, only to the person who marked it, only before a sign-off, and restores the mark if a sign-off lands mid-undo (`undoPrepare`, tested). Rovo has no undo action. (3) The calendar draws the critical path: across the predecessor's row, then down the next task's day column, with path tasks first among same-day rows so no line crosses another task's mark. Only the path is drawn; drawing all nine Blocks links would overlap in shared columns.
+**Alternatives:** Also a recorded sign-off reversal (not chosen: touches the rule, the trigger and Rovo); filters F14 (not chosen).
+**Consequences:** A sign-off still can't be reversed in Cloture. F14 is cut for now; F19 and F20 stay as P3.
+**Evidence:** E-017.

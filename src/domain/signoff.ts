@@ -26,7 +26,9 @@ export type Refusal =
   | { code: 'ALREADY_SIGNED_OFF'; message: string }
   | { code: 'PREPARER_CANNOT_SIGN_OFF'; message: string }
   | { code: 'DEPENDENCIES_OPEN'; message: string; openDependencies: string[] }
-  | { code: 'ALREADY_PREPARED'; message: string };
+  | { code: 'ALREADY_PREPARED'; message: string }
+  | { code: 'NOT_PREPARER'; message: string }
+  | { code: 'UNDO_EXPIRED'; message: string };
 
 export type Decision = { ok: true } | { ok: false; refusal: Refusal };
 
@@ -39,6 +41,26 @@ export function decidePrepare(record: SignOffRecord): Decision {
   }
   if (record.prepared) {
     return refuse({ code: 'ALREADY_PREPARED', message: 'This task is already marked prepared.' });
+  }
+  return allow;
+}
+
+/** How long after marking a task prepared the preparer can take it back. The page offers 30 s; the server allows for slow links. */
+export const UNDO_PREPARE_MS = 2 * 60 * 1000;
+
+/** Taking back a "prepared" mark: only by the person who made it, only before a sign-off, and only just after. */
+export function decideUndoPrepare({ record, actor, now }: { record: SignOffRecord; actor: AccountId; now: string }): Decision {
+  if (record.signedOff) {
+    return refuse({ code: 'ALREADY_SIGNED_OFF', message: 'This task is already signed off, so its preparation stands.' });
+  }
+  if (!record.prepared) {
+    return refuse({ code: 'NOT_PREPARED', message: "This task isn't marked prepared, so there is nothing to undo." });
+  }
+  if (record.prepared.accountId !== actor) {
+    return refuse({ code: 'NOT_PREPARER', message: 'Only the person who marked this task prepared can undo it.' });
+  }
+  if (Date.parse(now) - Date.parse(record.prepared.at) > UNDO_PREPARE_MS) {
+    return refuse({ code: 'UNDO_EXPIRED', message: 'It was marked prepared more than two minutes ago, so it can no longer be undone.' });
   }
   return allow;
 }

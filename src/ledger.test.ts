@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LedgerEntry } from './domain/close';
 import type { Stamp } from './domain/signoff';
 import { JiraError, type JiraTask, type Transition } from './jira';
-import { prepare, signOff, type LedgerDeps } from './ledger';
+import { prepare, signOff, undoPrepare, type LedgerDeps } from './ledger';
 
 const AMARA = 'acct-amara';
 const DANA = 'acct-dana';
@@ -69,6 +69,11 @@ function world(opts: {
     },
     recordRefusal: async (id) => {
       calls.refusals.push(id);
+    },
+    removeStep: async (step, id) => {
+      const e = ledger.get(id);
+      if (e && step === 'prepared') delete e.prepared;
+      if (e && step === 'signedoff') delete e.signedOff;
     },
   };
   return { deps, ledger, calls };
@@ -180,5 +185,51 @@ describe('signOff', () => {
   it('refuses a second sign-off', async () => {
     const w = world({ actor: DANA, tasks: [task('8')], ledger: { '8': done } });
     expect(await signOff(w.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'ALREADY_SIGNED_OFF' });
+  });
+});
+
+describe('undoPrepare', () => {
+  const T1 = '2026-12-03T09:00:30.000Z';
+  it('takes back the preparer\'s own mark just after it was made, and returns the persisted state', async () => {
+    const w = world({ actor: AMARA, tasks: [task('8')], ledger: { '8': preparedBy(AMARA) } });
+    w.deps.now = () => T1;
+    const r = await undoPrepare(w.deps, 'CLOSE-8');
+    expect(r).toMatchObject({ ok: true, task: { key: 'CLOSE-8', prepared: null, signedOff: null } });
+    expect(w.ledger.get('8')?.prepared).toBeUndefined();
+  });
+
+  it("refuses someone else's mark", async () => {
+    const w = world({ actor: DANA, tasks: [task('8')], ledger: { '8': preparedBy(AMARA) } });
+    expect(await undoPrepare(w.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'NOT_PREPARER' });
+    expect(w.ledger.get('8')?.prepared?.accountId).toBe(AMARA);
+  });
+
+  it('refuses after the window and after a sign-off', async () => {
+    const late = world({ actor: AMARA, tasks: [task('8')], ledger: { '8': preparedBy(AMARA) } });
+    late.deps.now = () => '2026-12-03T09:02:01.000Z';
+    expect(await undoPrepare(late.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'UNDO_EXPIRED' });
+    const signed = world({ actor: AMARA, tasks: [task('8')], ledger: { '8': done } });
+    expect(await undoPrepare(signed.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'ALREADY_SIGNED_OFF' });
+  });
+
+  it('puts the mark back if a sign-off lands during the undo', async () => {
+    const w = world({ actor: AMARA, tasks: [task('8')], ledger: { '8': preparedBy(AMARA) } });
+    w.deps.now = () => T1;
+    const remove = w.deps.removeStep;
+    w.deps.removeStep = async (step, id) => {
+      await remove(step, id);
+      const e = w.ledger.get(id) ?? {};
+      e.signedOff = { accountId: DANA, at: T1 };
+      w.ledger.set(id, e);
+    };
+    expect(await undoPrepare(w.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'ALREADY_SIGNED_OFF' });
+    expect(w.ledger.get('8')?.prepared).toEqual({ accountId: AMARA, at: T0 });
+  });
+
+  it("refuses without edit permission and for a task that isn't prepared", async () => {
+    const w = world({ actor: AMARA, tasks: [task('8')], ledger: { '8': preparedBy(AMARA) }, perms: { EDIT_ISSUES: false } });
+    expect(await undoPrepare(w.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'NO_PERMISSION' });
+    const none = world({ actor: AMARA, tasks: [task('8')] });
+    expect(await undoPrepare(none.deps, 'CLOSE-8')).toMatchObject({ ok: false, code: 'NOT_PREPARED' });
   });
 });

@@ -5,7 +5,7 @@
  * from three forms rendered on live data (D-013, E-011).
  */
 import { chainModel, type ChainNode } from './chainModel';
-import { FrontActions, KeyLink, nodeStatus, type Named } from './Close';
+import { FrontActions, KeyLink, nodeStatus, UndoButton, type Named } from './Close';
 import { keepDashes, shortDate, weekdayDate, workdayName } from './format';
 import { initialsOf, Seal } from './Seal';
 import './chain-sheet.css';
@@ -112,8 +112,9 @@ function ChainSheet(props: Named) {
               {props.notice?.key === t.key && props.notice.tone !== 'refused' && (
                 // A visual copy beside the action; screen readers hear the live region in <main>.
                 // A refusal needs none: the card's status line already turns into it.
-                <p className={`sheetmsg ${props.notice.tone}`} aria-hidden="true">
-                  {props.notice.text.replace(`${t.key}: `, '')}
+                <p className={`sheetmsg ${props.notice.tone}`}>
+                  <span aria-hidden="true">{props.notice.text.replace(`${t.key}: `, '')}</span>{' '}
+                  <UndoButton notice={props.notice} busyKey={props.busyKey} onAct={props.onAct} />
                 </p>
               )}
             </li>

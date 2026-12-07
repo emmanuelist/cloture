@@ -38,8 +38,8 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [ ] `impeccable critique` on the live page (design review + detector, isolated), every P0/P1 finding fixed and P2s fixed or recorded as cuts — done when a re-run critique shows no open P0/P1 and the score rises
   - 2026-12-07: first run 25/40 (0 P0, 4 P1, 10 P2, 7 P3; `.impeccable/critique/2026-12-07T12-07-31Z__static-close-src.md`). All 21 fixed in 2d1acba, 0c68d1b, e34bc0f and the refusal follow-up (v3.26.0).
   - 2026-12-07: re-run 23/40 (0 P0, 6 P1, 9 P2, 10 P3; `.impeccable/critique/2026-12-07T13-02-26Z__static-close-src.md`): a different reviewer went deeper. Fixed on v3.33.0: F1 (relabelled per D-014), F2–F5, F7–F9, F11–F13, F15–F18, F21–F24; F25 false positive. Third run pending.
-- [ ] Decide (user): F6, a confirm step before sign-off, an undo window for prepare, and a sign-off reversal recorded in the ledger (P1; touches the sign-off rule and Rovo parity) — D-014
-- [ ] Decide (user): F10, dependency connectors in the calendar (P2) and F14, filters Mine / Overdue / Awaiting / Entity (P2) — D-014
+- [x] Decide (user): F6, a confirm step before sign-off, an undo window for prepare, and a sign-off reversal recorded in the ledger — D-015: confirm + prepare undo built (v3.34.0); no reversal. E-017
+- [x] Decide (user): F10, dependency connectors in the calendar (P2) and F14, filters (P2) — D-015: critical-path connectors built (v3.36.0); filters cut. E-017
 - [x] Every state rendered at 375 and 1440 on the deployed app, light and dark: loading, error, no close project, empty project, all signed off, long content (long summaries, many tasks), no-Rovo site — done when the screenshots are in E-015 with 0 px horizontal overflow
   - E-015 (dark + light) and E-014 (no-Rovo site). Error, no-setup and all-signed-off reviewed in code only.
 - [ ] Motion pass (`emil` review-animations): the sign-off stamp lands, the chain clears, reduced motion honoured — done when reviewed with findings fixed

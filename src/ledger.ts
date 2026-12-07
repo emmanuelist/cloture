@@ -6,7 +6,7 @@
  */
 import type { LedgerEntry } from './domain/close';
 import type { ActionResult, FailureCode, TaskAfter } from './domain/contract';
-import { decidePrepare, decideSignOff, type Stamp } from './domain/signoff';
+import { decidePrepare, decideSignOff, decideUndoPrepare, type Stamp } from './domain/signoff';
 import { JiraError, type JiraTask, type Transition } from './jira';
 import type { Settings, Step } from './storage';
 
@@ -24,6 +24,7 @@ export interface LedgerDeps {
   ledger: (issueIds: readonly string[]) => Promise<Map<string, LedgerEntry>>;
   recordStep: (step: Step, issueId: string, stamp: Stamp) => Promise<{ won: boolean; stamp: Stamp }>;
   recordRefusal: (issueId: string) => Promise<void>;
+  removeStep: (step: Step, issueId: string) => Promise<void>;
 }
 
 const fail = (code: FailureCode, message: string): ActionResult => ({ ok: false, code, message });
@@ -86,6 +87,28 @@ export async function prepare(deps: LedgerDeps, issueKey: string): Promise<Actio
 
   const r = await deps.recordStep('prepared', task.id, { accountId: deps.actor, at: deps.now() });
   if (!r.won) return fail('ALREADY_PREPARED', 'Someone else marked this task prepared a moment ago.');
+  return { ok: true, task: await after(deps, task.id), jiraMoved: false, note: null };
+}
+
+/**
+ * Take back a "prepared" mark just after making it. If a sign-off lands between the check and the
+ * delete, the mark is put back, so a signed-off task never loses its preparer.
+ */
+export async function undoPrepare(deps: LedgerDeps, issueKey: string): Promise<ActionResult> {
+  const loaded = await load(deps, issueKey, 'EDIT_ISSUES', "You can't edit {key} in Jira, so you can't change its preparation.");
+  if ('failure' in loaded) return loaded.failure;
+  const { task } = loaded;
+
+  const record = (await deps.ledger([task.id])).get(task.id) ?? {};
+  const decision = decideUndoPrepare({ record, actor: deps.actor, now: deps.now() });
+  if (!decision.ok) return fail(decision.refusal.code, decision.refusal.message);
+
+  await deps.removeStep('prepared', task.id);
+  const now = (await deps.ledger([task.id])).get(task.id) ?? {};
+  if (now.signedOff && record.prepared) {
+    await deps.recordStep('prepared', task.id, record.prepared);
+    return fail('ALREADY_SIGNED_OFF', 'Someone signed this task off a moment ago, so its preparation stands.');
+  }
   return { ok: true, task: await after(deps, task.id), jiraMoved: false, note: null };
 }
 

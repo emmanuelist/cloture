@@ -25,7 +25,9 @@ export type FailureCode =
   | 'ALREADY_PREPARED'
   | 'ALREADY_SIGNED_OFF'
   | 'PREPARER_CANNOT_SIGN_OFF'
-  | 'DEPENDENCIES_OPEN';
+  | 'DEPENDENCIES_OPEN'
+  | 'NOT_PREPARER'
+  | 'UNDO_EXPIRED';
 
 export interface TaskAfter {
   id: string;

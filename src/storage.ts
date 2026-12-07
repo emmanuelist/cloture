@@ -81,6 +81,11 @@ export async function recordStep(step: Step, issueId: string, stamp: Stamp): Pro
   return { won: saved.accountId === stamp.accountId && saved.at === stamp.at, stamp: saved };
 }
 
+/** Remove a recorded step. Used only to undo a "prepared" mark within its window (decideUndoPrepare). */
+export async function removeStep(step: Step, issueId: string): Promise<void> {
+  await kvs.delete(stepKey(step, issueId));
+}
+
 /** Count a refused self-sign-off. Not atomic: a lost increment only undercounts. */
 export async function recordRefusal(issueId: string): Promise<void> {
   const n = (await kvs.get<number>(refusalsKey(issueId))) ?? 0;

@@ -15,7 +15,7 @@ import {
   linkBlocks,
 } from './jira';
 import { seedSampleClose, type SeedResult } from './seed';
-import { prepare, signOff, type ActionResult } from './ledger';
+import { prepare, signOff, undoPrepare, type ActionResult } from './ledger';
 import { ledgerDeps, readClose, today } from './live';
 import { getSettings, saveSettings } from './storage';
 
@@ -84,6 +84,12 @@ resolver.define(
   'prepare',
   async ({ payload }: { payload: { issueKey?: unknown } }): Promise<ActionResult> =>
     prepare(await ledgerDeps(), keyOf(payload)),
+);
+
+resolver.define(
+  'undoPrepare',
+  async ({ payload }: { payload: { issueKey?: unknown } }): Promise<ActionResult> =>
+    undoPrepare(await ledgerDeps(), keyOf(payload)),
 );
 
 resolver.define(

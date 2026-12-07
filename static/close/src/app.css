@@ -1048,13 +1048,17 @@ main {
     margin: 0;
   }
   .mk {
-    display: inline-block;
+    display: block;
     width: 12px;
     height: 12px;
     border-radius: 50%;
     border: 1.5px solid var(--page-ink);
     background: var(--page-surface);
-    position: relative;
+    /* Centred in the cell, so the path's connectors meet it exactly. */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
     z-index: 1;
   }
   .mk.signed-off {
@@ -1079,15 +1083,83 @@ main {
       0 0 0 3px var(--page-today),
       0 0 0 4.5px var(--path-critical);
   }
-  .span {
+  /* Critical-path connectors: half-segments from the cell's centre (pathLinks in Close.tsx). */
+  .cx {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 2px;
     background: var(--path-critical);
+  }
+  .cx.u,
+  .cx.d {
+    left: calc(50% - 1px);
+    width: 2px;
+  }
+  .cx.u {
+    top: -1px;
+    bottom: 50%;
+  }
+  .cx.d {
+    top: 50%;
+    bottom: -1px;
+  }
+  .cx.l,
+  .cx.r {
+    top: calc(50% - 1px);
+    height: 2px;
+  }
+  .cx.l {
+    left: 0;
+    right: 50%;
+  }
+  .cx.r {
+    left: 50%;
+    right: 0;
   }
   .state-page {
     padding: 3rem 2.5rem;
   }
+}
+
+/* ---- Undo a "prepared" mark (F6) ---- */
+.notice .undo {
+  color: var(--page-ink);
+  font-weight: 600;
+}
+.sheetmsg .undo {
+  color: var(--close-field-ink);
+  font-weight: 600;
+}
+
+/* ---- Confirm a sign-off: the attestation, said before it is made (F6) ---- */
+dialog.confirm {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--page-rule);
+  border-top: 4px solid var(--close-field);
+  border-radius: 6px;
+  background: var(--page-surface);
+  color: var(--page-ink);
+}
+dialog.confirm:modal {
+  overscroll-behavior: contain;
+}
+dialog.confirm::backdrop {
+  background: color-mix(in oklab, var(--close-field) 55%, transparent);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+dialog.confirm h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+dialog.confirm p {
+  margin: 0 0 1.25rem;
+  text-wrap: pretty;
+}
+dialog.confirm .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
 }

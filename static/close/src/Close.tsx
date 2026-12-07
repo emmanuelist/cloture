@@ -17,13 +17,33 @@ import { ChainOf } from "./ChainSheet";
 import { chainModel } from "./chainModel";
 import { initialsOf, Seal } from "./Seal";
 
-export type Act = (kind: "prepare" | "signOff", key: string) => void;
+export type ActKind = "prepare" | "signOff" | "undoPrepare";
+export type Act = (kind: ActKind, key: string) => void;
 
 export interface Notice {
   tone: "ok" | "refused" | "info";
   text: string;
   /** The task the notice is about: shown on that task's card when the sheet draws it. */
   key?: string;
+  /** Offer to take back a "prepared" mark just made (F6). */
+  undo?: boolean;
+}
+
+/** The undo offer after marking a task prepared. */
+export function UndoButton({ notice, busyKey, onAct }: { notice: Notice; busyKey: string | null; onAct: Act }) {
+  if (!notice.undo || !notice.key) return null;
+  const key = notice.key;
+  return (
+    <button
+      type="button"
+      className="linkbtn undo"
+      disabled={busyKey !== null}
+      onClick={() => onAct("undoPrepare", key)}
+    >
+      {busyKey === key ? "Undoing…" : `Undo`}
+      <span className="visually-hidden"> marking {key} prepared</span>
+    </button>
+  );
 }
 
 /** Open and past its due workday. */
@@ -127,6 +147,8 @@ export function Close(props: Props) {
   const weekend = isWeekend(close.today);
   const pace = paceText(close.pace);
   const groups = groupByDay(close);
+  const rows = calendarRows(close);
+  const links = pathLinks(close, rows);
   // Phones list every workday top to bottom; on a late workday "today" is far down, so offer a jump.
   const upcoming = groups.find(
     (g) => g.id !== "none" && Number(g.id) >= close.todayWorkday,
@@ -270,7 +292,8 @@ export function Close(props: Props) {
             <p
               className={`notice ${notice.tone}${noticeOnSheet ? " visually-hidden" : ""}`}
             >
-              {notice.text}
+              {notice.text}{" "}
+              {!noticeOnSheet && <UndoButton notice={notice} busyKey={props.busyKey} onAct={props.onAct} />}
             </p>
           )}
         </div>
@@ -341,7 +364,7 @@ export function Close(props: Props) {
               </tr>
             </thead>
             <tbody>
-              {close.tasks.map((t) => (
+              {rows.map((t) => (
                 <tr key={t.id}>
                   <th scope="row" className="t">
                     <KeyLink k={t.key} />
@@ -356,9 +379,9 @@ export function Close(props: Props) {
                       key={d.workday}
                       className={`d${d.workday === close.todayWorkday ? " today" : ""}`}
                     >
-                      {spanAt(t, d.workday, close) && (
-                        <i className="span" aria-hidden="true" />
-                      )}
+                      {[...(links.get(`${t.id}:${d.workday}`) ?? [])].map((s) => (
+                        <i key={s} className={`cx ${s}`} aria-hidden="true" />
+                      ))}
                       {t.workday === d.workday && (
                         <>
                           <b
@@ -631,13 +654,64 @@ function Legend() {
   );
 }
 
-/** Draw the critical-path line between a path task and the path task before it. */
-function spanAt(t: TaskView, workday: number, close: CloseView): boolean {
-  if (!t.onCriticalPath || t.workday === null) return false;
-  const i = close.criticalPath.indexOf(t.id);
-  const prev = close.tasks.find((x) => x.id === close.criticalPath[i - 1]);
-  if (!prev || prev.workday === null) return false;
-  return workday > prev.workday && workday < t.workday;
+type Seg = "u" | "d" | "l" | "r";
+
+/**
+ * Calendar rows: by due workday, and within a day the critical-path task first, so a connector
+ * coming down a day's column reaches its task before passing any other task due that day.
+ */
+function calendarRows(close: CloseView): TaskView[] {
+  const wd = (t: TaskView) => t.workday ?? Number.POSITIVE_INFINITY;
+  return [...close.tasks].sort((a, b) => wd(a) - wd(b) || Number(b.onCriticalPath) - Number(a.onCriticalPath));
+}
+
+/**
+ * The critical path drawn in the calendar (F10): from each path task's mark, across its own row to
+ * the due day of the task that waits on it, then down that day's column to that task's mark. A
+ * line therefore never runs through another task's mark. Returns, per "taskId:workday" cell, which
+ * half-segments to draw from the cell's centre: up, down, left, right.
+ */
+function pathLinks(close: CloseView, rows: readonly TaskView[]): Map<string, Set<Seg>> {
+  const out = new Map<string, Set<Seg>>();
+  const add = (id: string, wd: number, s: Seg) => {
+    const k = `${id}:${wd}`;
+    const set = out.get(k) ?? new Set<Seg>();
+    set.add(s);
+    out.set(k, set);
+  };
+  const index = new Map(rows.map((t, i) => [t.id, i]));
+  const byId = new Map(rows.map((t) => [t.id, t]));
+  for (let k = 1; k < close.criticalPath.length; k++) {
+    const p = byId.get(close.criticalPath[k - 1] ?? "");
+    const r = byId.get(close.criticalPath[k] ?? "");
+    if (!p || !r || p.workday === null || r.workday === null) continue;
+    const ip = index.get(p.id) ?? 0;
+    const ir = index.get(r.id) ?? 0;
+    const down = ir > ip;
+    if (r.workday !== p.workday) {
+      const right = r.workday > p.workday;
+      add(p.id, p.workday, right ? "r" : "l");
+      for (const d of close.days) {
+        if (d.workday > Math.min(p.workday, r.workday) && d.workday < Math.max(p.workday, r.workday)) {
+          add(p.id, d.workday, "l");
+          add(p.id, d.workday, "r");
+        }
+      }
+      add(p.id, r.workday, right ? "l" : "r");
+    }
+    if (ip !== ir) {
+      add(p.id, r.workday, down ? "d" : "u");
+      for (let j = Math.min(ip, ir) + 1; j < Math.max(ip, ir); j++) {
+        const mid = rows[j];
+        if (mid) {
+          add(mid.id, r.workday, "u");
+          add(mid.id, r.workday, "d");
+        }
+      }
+      add(r.id, r.workday, down ? "u" : "d");
+    }
+  }
+  return out;
 }
 
 function groupByDay(close: CloseView) {
