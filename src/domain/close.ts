@@ -244,8 +244,8 @@ function headline(
     case 'awaiting-signoff': {
       const by = front.prepared ? nameOf(front.prepared.accountId) : 'someone';
       return {
-        title: next ? `${next.summary} waits on one sign-off.` : `${front.summary} needs one sign-off.`,
-        detail: `${front.key} was prepared by ${by}. Anyone but ${by} can sign it off.${late}`,
+        title: next ? `${next.summary} waits on a second person.` : `${front.summary} needs a second person.`,
+        detail: `${by} prepared ${front.key}, so anyone else can sign it off.${late}`,
       };
     }
     case 'ready':

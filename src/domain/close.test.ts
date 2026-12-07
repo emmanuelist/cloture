@@ -64,8 +64,8 @@ describe('buildClose', () => {
   it('names what blocks the next step, and who may sign it off', () => {
     const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at } } });
     expect(v.frontId).toBe('8');
-    expect(v.headline.title).toBe('Intercompany matching waits on one sign-off.');
-    expect(v.headline.detail).toBe('CLOSE-8 was prepared by Amara Okafor. Anyone but Amara Okafor can sign it off. It was due on WD1.');
+    expect(v.headline.title).toBe('Intercompany matching waits on a second person.');
+    expect(v.headline.detail).toBe('Amara Okafor prepared CLOSE-8, so anyone else can sign it off. It was due on WD1.');
   });
 
   it('moves the front along the path after a sign-off', () => {
