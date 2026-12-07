@@ -1,33 +1,34 @@
 # State
-_Last verified: 2026-12-07 10:20 UTC_
+_Last verified: 2026-12-07 13:05 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
-**Milestone:** M1 · Walking skeleton — all items done, awaiting confirmation · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** user confirms M1; then M2 (Rovo agent actions over the close) per docs/PLAN.md.
+**Milestone:** M2 · Core claim — all items done, awaiting confirmation · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
+**Next action:** user confirms M2; then M3 (UI pass) per docs/PLAN.md. Reset the dev site's sample close before any recording (test runs left MEC-1, MEC-2, MEC-10 prepared).
 **Blocked on:** nothing.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
 |---|---|---|
-| Signature component: critical path as a sign-off sheet (Prepared ≠ Signed off per task), chosen by screenshot | live on the dev site, default render | D-013, E-011 |
-| Close page on real Jira data (dev site, MEC): workday numeral, critical-path chain, headline, counts, calendar; 375 and 1440 px | screenshots of the deployed app | E-008 |
-| Chain front is always actionable (off-path open blocker drawn as lead-in) | live: front moved MEC-8 → MEC-5 after MEC-6 signed; 2 tests | E-008 |
-| Two-person round trip: preparer refused, second account signs off, Jira moves to Done and it stays (trigger allows) | live on MEC-6, read back via REST + changelog | E-008 |
-| Sample close seeder on both sites (dev: company-managed; Jira Free: team-managed): 13 tasks + 9 links; resumes an interrupted run | live runs, read back via REST | E-008, E-010 |
-| Change the close project from the page | used it: CLOSE → MEC | E-008 |
-| Bundled fonts load under Forge's CSP | rendered on the deployed page | E-008 |
-| Plain-Jira enforcement: unsigned move to Done reverted + commented | 12 timed runs on v3.2.0; re-run once on v3.6.0 in MEC (reverted in 6.2 s) | E-006, E-008 |
-| Gate: eslint, typecheck, 72 tests, build, forge lint | `npm run gate` | this commit |
+| Preparer's own sign-off refused on all three surfaces: page, Rovo agent, plain Jira (trigger revert) | live on the dev site; Jira read back unchanged; ledger refusal count | E-008, E-012, E-006 |
+| Second person signs off through Rovo; Jira moves to Done and it stays (one status change, no revert) | live on MEC-5 with the second account, read back via REST + changelog | E-012 |
+| Dependency order: Rovo refuses a sign-off while a blocker is open; the page offers no sign-off for a blocked task | live on MEC-8 (Rovo) and MEC-10 (page) | E-012 |
+| Rovo agent "Cloture": get-close, prepare-task, sign-off-task; 10/10 eval answers on the live close, 0 invented tasks, 8–11 s | eval run by hand against the page | E-013 |
+| Page re-reads the close quietly (every 10 s while visible, and on return), so changes made in Rovo show up without a reload | live: outside change shown 2.3 s later, no reload | commit c4039e1 |
+| Signature component: sign-off sheet (Prepared ≠ Signed off per task) on real Jira data, 375 and 1440 px | deployed app, both sites | E-008, E-011, E-014 |
+| App on the Jira Free site (no Rovo) with the agent in the manifest: up to date without re-approval, page loads its own close | `forge install list`; screenshots | E-014 |
+| Sample close seeder on both sites (company- and team-managed) | live runs, read back via REST | E-008, E-010 |
+| Gate: eslint, typecheck, 85 tests, build, forge lint | `npm run gate` | commit c4039e1 |
 
 ## Deployed
 | What | Environment | Where | Last checked |
 |---|---|---|---|
-| Cloture, latest build (sign-off sheet; version number not captured) | Forge production | dev site (close project MEC); Jira Free site (close project MEC, team-managed; KAN holds spike data) — internal/ENV.md | 2026-12-07 (sheet seen live on the dev site) |
+| Cloture v3.20.0 | Forge production | dev site (close project MEC); Jira Free site (MEC, team-managed) — internal/ENV.md | 2026-12-07 13:00 UTC |
 
 ## Broken or unverified
+- Rovo shows "The request was invalid." beside a fresh review card before it is confirmed; the action still runs (CONTEXT trap 27). Visible in a demo.
+- Front card at 1440 px: "Sign off MEC-8" button and its caption wrap into each other (M3).
 - Dark mode on the deployed page: unverified
-- Seeder first run in one go on v3.12.0: unit-tested only (E-010 needed a resume on v3.11.0)
-- Rovo actions: not built (M2)
+- Plain-Jira dependency case (move a blocked task to Done) not run separately; follows from E-006
 
 ## Claims not yet verified
-- C-1, C-3 — not built; C-2 — plain Jira (E-006) and page (E-008) proven, Rovo not built
+- C-1 (thesis line): no public surface checked yet. C-2: refusal proven on all 3 surfaces; row stays unverified until the README wording is checked against it
