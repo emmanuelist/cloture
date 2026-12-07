@@ -6,8 +6,8 @@ against live state before anything is published.
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
 | C-1 | Month-end close in Jira, where nobody signs off their own work. | README h1, repo description, form, video close (planned) | — | unverified | — |
-| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain Jira: E-006; page: E-008 (refusal live); Rovo: not built | unverified (2 of 3 surfaces proven) | 2026-12-06 |
-| C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-001 is a spike-app eval, not the product | unverified | — |
+| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain Jira: E-006; page: E-008; Rovo: E-012 (refusal live) | unverified (refusal proven on all 3 surfaces; Rovo allow path pending) | 2026-12-07 |
+| C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-013 (10/10, 0 invented tasks, one live close) | verified on the dev site, v3.18.0 | 2026-12-07 |
 
 ## Proofs
 Proofs E-001…E-004 come from the feasibility spike (a throwaway app, not Cloture). They prove the
@@ -24,4 +24,6 @@ platform can do it, not that Cloture does.
 | E-008 | 2026-12-06 | The close page on the deployed app reads the seeded sample close from Jira (dev site, MEC) at 1440 and 375 px; the preparer's own sign-off of MEC-6 was refused live and recorded (Refused 1); on 2026-12-07 the second account signed it off and it stayed Done (one status change, by that account; no revert). Three live bugs found and fixed on the way (ledger KEY_NOT_FOUND, empty 201 body, chain overlap) | `docs/evidence/E-008-live-page/` | (this commit) |
 | E-010 | 2026-12-07 | Sample close seeded on the Jira Free site in a fresh team-managed project: 13 tasks, 9 Blocks links after one resume; first run exposed a search-lag bug (3 of 9 linked, reported as success), fixed in v3.12.0 | `docs/evidence/E-010-jira-free-seed/` | (this commit) |
 | E-011 | 2026-12-07 | Three forms of the critical-path chain (seal row, workday rail, sign-off sheet) rendered on the deployed app with the dev site's live close at 1440 and 375 px, no horizontal overflow; the user chose the sign-off sheet | `internal/evidence/E-011-chain-variants/` (private: names on screen) | (this commit) |
+| E-012 | 2026-12-07 | Through Cloture's Rovo agent, live (dev site, v3.18.0): the preparer marked MEC-5 prepared, then asked Rovo to sign it off; after Rovo's review card the action refused it (8.2 s); Jira read back To Do with 0 status changes, and the page's resolver shows refusals 1. Allow path by a second account: pending | `docs/evidence/E-012-rovo-signoff/` (screens private) | (this commit) |
+| E-013 | 2026-12-07 | Rovo eval on the product: 10 close questions on the dev site's live close, each checked by hand against the page: 10/10 pass on v3.18.0 (Q9 fixed by returning refusals per task), 0 invented tasks, 8–11 s | `docs/evidence/E-013-rovo-eval.md` | (this commit) |
 | E-004 | 2026-12-06 | Jira rejects setting reporter on the Financial close template project (400 "Field 'reporter' cannot be set") | `docs/evidence/E-001-spike-rovo-eval.md` § traps | spike |

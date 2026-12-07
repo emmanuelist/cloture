@@ -31,7 +31,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 ### M2 · Core claim
 - [ ] Rovo agent "Cloture" with three actions over the same code the page uses: read the close (GET: headline, front, critical path, blocked, overdue, awaiting sign-off with who may sign, owners), mark prepared (UPDATE), sign off (UPDATE, through `src/ledger.ts`) — always scoped to the configured close project; never invents tasks — done when `forge lint` passes, tests cover the summary and every action failure path, and the app still installs and loads on the Jira Free site (no Rovo)
 - [ ] Refused through Rovo, live: the preparer asks Rovo to sign off their own task → Rovo's Confirm card → refusal, task unchanged in Jira, refusal on the ledger; a second person signs off through Rovo and the task moves to Done and stays — done when E-012 captures both
-- [ ] Rovo eval re-run on the product (not the spike): 10 close questions on the dev site's live close, each checked by hand against the page; pass rate and latency recorded; 0 invented tasks — done when E-013 records it
+- [x] Rovo eval re-run on the product (not the spike): 10 close questions on the dev site's live close, each checked by hand against the page; pass rate and latency recorded; 0 invented tasks — done when E-013 records it — E-013: 10/10, 0 invented, 8–11 s
 - [ ] Dependency order enforced on every surface: sign-off refused while a blocker is open (page and Rovo live; plain Jira by the trigger) — done when captured in E-012
 
 ### M3 · UI pass
