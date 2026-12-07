@@ -94,7 +94,14 @@ export function App() {
       <Empty
         projectKey={r.project.key}
         projectName={r.project.name}
-        onSeeded={() => void refresh()}
+        onSeeded={(notes) => {
+          setNotice(
+            notes.length > 0
+              ? { tone: 'info', text: notes.join(' ') }
+              : { tone: 'ok', text: 'Sample close added: 13 tasks in Jira, labelled cloture-demo.' },
+          );
+          void refresh();
+        }}
         onChangeProject={() => setChanging(true)}
       />
     );
@@ -195,7 +202,7 @@ function Empty({
 }: {
   projectKey: string;
   projectName: string;
-  onSeeded: () => void;
+  onSeeded: (notes: string[]) => void;
   onChangeProject: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -206,7 +213,7 @@ function Empty({
     setMessage(null);
     try {
       const r = await call<SeedResult>('seedSampleClose');
-      if (r.ok) onSeeded();
+      if (r.ok) onSeeded(r.notes);
       else setMessage(r.message);
     } catch (err) {
       setMessage(`Couldn’t add the sample close: ${errorText(err)}`);

@@ -20,7 +20,11 @@ export interface SeedDeps {
   bulkCreate: (issues: Array<{ fields: Record<string, unknown> }>) => Promise<BulkCreateResult>;
   linkTypes: () => Promise<LinkTypeRef[]>;
   linkBlocks: (linkTypeId: string, blockerKey: string, blockedKey: string) => Promise<void>;
+  /** Wait between search retries; injectable so tests don't sleep. */
+  pause?: (ms: number) => Promise<void>;
 }
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const fail = (message: string): SeedResult => ({ ok: false, message });
 
@@ -65,7 +69,12 @@ export async function seedSampleClose(deps: SeedDeps, projectKey: string, period
   }
 
   // Map each planned task to its Jira key by summary, from Jira's own listing.
-  const listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
+  // Search lags creation by a moment (seen live: a run linked 3 of 9), so wait until every task is listed.
+  let listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
+  for (let tries = 0; tries < 8 && !plan.every((t) => listed.some((l) => l.summary === t.summary)); tries++) {
+    await (deps.pause ?? pause)(750);
+    listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
+  }
   const { links, notes } = await linkPlan(deps, plan, listed);
   return { ok: true, created: listed.map((i) => i.key), links, notes };
 }
@@ -83,9 +92,9 @@ async function linkPlan(
   const blocks = (await deps.linkTypes()).find((l) => l.name === 'Blocks' || l.outward.toLowerCase() === 'blocks');
   if (!blocks) return { links: 0, notes: ['This site has no "Blocks" link type, so the sample tasks have no dependencies.'] };
 
-  const pairs = plan
-    .flatMap((t) => t.blockedBy.map((b) => [refKey.get(b), refKey.get(t.ref)] as const))
-    .filter((p): p is readonly [string, string] => Boolean(p[0] && p[1]) && !has.has(`${p[0]}>${p[1]}`));
+  const all = plan.flatMap((t) => t.blockedBy.map((b) => [refKey.get(b), refKey.get(t.ref)] as const));
+  const unknown = all.filter((p) => !p[0] || !p[1]).length;
+  const pairs = all.filter((p): p is readonly [string, string] => Boolean(p[0] && p[1]) && !has.has(`${p[0]}>${p[1]}`));
   let links = 0;
   for (let i = 0; i < pairs.length; i += 4) {
     await Promise.all(
@@ -95,5 +104,9 @@ async function linkPlan(
       }),
     );
   }
-  return { links, notes: [] };
+  const notes =
+    unknown > 0
+      ? [`Jira didn't list every sample task yet, so ${unknown} of ${all.length} dependencies weren't linked. Run "Set up a sample close" again to add them.`]
+      : [];
+  return { links, notes };
 }
