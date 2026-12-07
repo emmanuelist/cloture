@@ -3,6 +3,8 @@ import type { ActionResult, CloseResult, SaveResult, SeedResult } from '../../..
 import { call } from './api';
 import { Close, RULE, type ActKind, type Notice } from './Close';
 import { stampDay } from './format';
+import { UNDO_PREPARE_MS } from '../../../src/domain/signoff';
+import { router } from '@forge/bridge';
 import type { TaskView } from '../../../src/domain/close';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'loaded'; result: CloseResult; readAt: Date };
@@ -25,10 +27,13 @@ export function App() {
   /** A sign-off waiting for the reviewer to confirm what they are attesting to (F6). */
   const [confirming, setConfirming] = useState<TaskView | null>(null);
 
-  // The undo offer on a "prepared" notice lasts 30 s; the server allows two minutes for slow links.
+  // The undo offer on a "prepared" notice lasts until shortly before the server's two-minute window closes, and says when (F9).
   useEffect(() => {
-    if (!notice?.undo) return;
-    const t = window.setTimeout(() => setNotice((n) => (n === notice ? { ...n, undo: false } : n)), 30_000);
+    if (!notice?.undoUntil) return;
+    const t = window.setTimeout(
+      () => setNotice((n) => (n === notice ? { tone: n.tone, text: n.text, ...(n.key ? { key: n.key } : {}) } : n)),
+      Math.max(0, notice.undoUntil - Date.now()),
+    );
     return () => window.clearTimeout(t);
   }, [notice]);
 
@@ -82,6 +87,8 @@ export function App() {
     setBusyKey(key);
     setNotice(null);
     setLandKey(null);
+    // The result is shown after the close is read again, so the message and the row it sits on agree.
+    let next: Notice | null = null;
     try {
       const r = await call<ActionResult>(kind, { issueKey: key });
       if (r.ok) {
@@ -94,10 +101,13 @@ export function App() {
               ? `${r.task.key} is marked prepared.`
               : `${r.task.key} is no longer marked prepared.`;
         const jira = r.jiraMoved ? ` Jira moved it to ${r.task.statusName}.` : '';
-        setNotice({ tone: 'ok', text: r.note ?? `${did}${jira}`, key, undo: kind === 'prepare' });
+        // Undo until 10 s before the server's limit, counted from the stamp the server recorded.
+        const undoUntil =
+          kind === 'prepare' && r.task.prepared ? Date.parse(r.task.prepared.at) + UNDO_PREPARE_MS - 10_000 : undefined;
+        next = { tone: kind === 'signOff' ? 'ok' : 'prepared', text: r.note ?? `${did}${jira}`, key, ...(undoUntil ? { undoUntil } : {}) };
       } else {
         if (r.code === 'PREPARER_CANNOT_SIGN_OFF') setRefusedKey(key);
-        setNotice({ tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}`, key });
+        next = { tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}`, key };
       }
     } catch (err) {
       // The call failed on the way back, so the write may or may not have landed: claim nothing until
@@ -116,17 +126,17 @@ export function App() {
               : t.prepared === null;
       const done = kind === 'signOff' ? 'is signed off' : kind === 'prepare' ? 'is marked prepared' : 'is no longer marked prepared';
       const not = kind === 'signOff' ? 'is not signed off' : kind === 'prepare' ? 'is not marked prepared' : 'is still marked prepared';
-      setNotice(
+      next =
         landed === null
           ? { tone: 'info', text: `${key}: Cloture couldn’t read the close to check. Reload the page to see where it stands.`, key }
           : landed
-            ? { tone: 'ok', text: `${key} ${done}.`, key }
-            : { tone: 'info', text: `${key} ${not}: nothing was recorded. Try again.`, key },
-      );
+            ? { tone: kind === 'signOff' ? 'ok' : 'prepared', text: `${key} ${done}.`, key }
+            : { tone: 'info', text: `${key} ${not}: nothing was recorded. Try again.`, key };
       if (landed && kind === 'signOff') setLandKey(key);
     } finally {
-      setBusyKey(null);
       await refresh();
+      setBusyKey(null);
+      setNotice(next);
       acting.current = false;
     }
   }
@@ -214,6 +224,7 @@ export function App() {
       <ConfirmSignOff
         task={confirming}
         preparer={r.names[confirming.prepared?.accountId ?? ''] ?? 'someone'}
+        unblocks={r.state === 'ready' ? r.close.tasks.filter((x) => x.openBlockers.length === 1 && x.openBlockers[0] === confirming.key) : []}
         onClose={(ok) => {
           const key = confirming.key;
           setConfirming(null);
@@ -226,7 +237,18 @@ export function App() {
 }
 
 /** A sign-off is an attestation: say what is being signed and by whose preparation, then let the reviewer choose. */
-function ConfirmSignOff({ task, preparer, onClose }: { task: TaskView; preparer: string; onClose: (ok: boolean) => void }) {
+function ConfirmSignOff({
+  task,
+  preparer,
+  unblocks,
+  onClose,
+}: {
+  task: TaskView;
+  preparer: string;
+  /** Tasks waiting only on this one: they can start once it is signed off. */
+  unblocks: TaskView[];
+  onClose: (ok: boolean) => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -250,6 +272,20 @@ function ConfirmSignOff({ task, preparer, onClose }: { task: TaskView; preparer:
         You’re confirming that you reviewed <strong>{task.summary}</strong>, prepared by {preparer}
         {task.prepared ? ` on ${stampDay(task.prepared.at)}` : ''}. Cloture records your name and the time, then moves it to
         done in Jira. A sign-off can’t be undone.
+      </p>
+      {unblocks.length > 0 && (
+        <p className="unblocks">
+          Then {unblocks.map((u) => `${u.key} ${u.summary}`).join(' and ')} can start.
+        </p>
+      )}
+      <p>
+        <button
+          type="button"
+          className="linkbtn"
+          onClick={() => void router.open({ target: 'issue', issueKey: task.key })}
+        >
+          Open {task.key} in Jira to review it first
+        </button>
       </p>
       <form method="dialog" className="row">
         <button type="submit" value="sign" className="btn primary">

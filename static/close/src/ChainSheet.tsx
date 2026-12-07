@@ -22,7 +22,7 @@ function Head({ path, shown }: { path: ChainNode[]; shown: number }) {
     <div className="chainhead">
       <h2 id="chain-h">Critical path</h2>
       <span>{path.length === shown ? `${path.length} ${path.length === 1 ? 'task' : 'tasks'}` : `${shown} of ${path.length} tasks`}</span>
-      <span className="gloss">Each task needs two different people: Prepared ≠ Signed off.</span>
+      <span className="gloss">The chain of tasks that decides when the close can finish. Each needs two different people: Prepared ≠ Signed off.</span>
     </div>
   );
 }

@@ -586,6 +586,10 @@ main {
 .notice.ok::before {
   background: var(--stamp-signed);
 }
+/* A prepare (or its undo) is not a sign-off: an ink dot, so green keeps meaning signed off (F15). */
+.notice.prepared::before {
+  background: var(--page-ink);
+}
 .panel {
   background: var(--page-surface);
   border: 1px solid var(--page-rule);
@@ -1133,8 +1137,7 @@ main {
 dialog.confirm {
   width: min(32rem, calc(100vw - 2rem));
   padding: 1.25rem 1.5rem 1.5rem;
-  border: 1px solid var(--page-rule);
-  border-top: 4px solid var(--close-field);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   background: var(--page-surface);
   color: var(--page-ink);
@@ -1162,4 +1165,47 @@ dialog.confirm .row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
+}
+
+dialog.confirm .linkbtn {
+  color: var(--page-ink);
+}
+dialog.confirm .unblocks {
+  color: var(--page-muted);
+}
+
+/* The result of an action, on the calendar row that was acted on (F2). */
+.rowmsg {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--page-ink);
+  text-wrap: pretty;
+}
+.rowmsg.ok {
+  color: var(--stamp-signed);
+}
+.rowmsg.refused {
+  color: var(--stamp-refused);
+}
+.rowmsg .undo {
+  color: var(--page-ink);
+  font-weight: 600;
+}
+.s .rowmsg {
+  grid-column: 1 / -1;
+}
+
+/* Projected finish: desktop only; on phones the hero has no room above the front task's action. */
+.finish {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .finish {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    color: var(--close-field-muted);
+    max-width: 28rem;
+    text-wrap: pretty;
+  }
 }

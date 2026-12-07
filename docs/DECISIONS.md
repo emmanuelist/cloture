@@ -105,3 +105,9 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Also a recorded sign-off reversal (not chosen: touches the rule, the trigger and Rovo); filters F14 (not chosen).
 **Consequences:** A sign-off still can't be reversed in Cloture. F14 is cut for now; F19 and F20 stay as P3.
 **Evidence:** E-017.
+
+## D-016 · Third critique: demo-path P2s and a projected finish built; the other P2s recorded · 2026-12-07 · accepted
+**Context:** The third dual-agent critique scored 26/40 (up from 23) with one P1, a failed call claiming "nothing changed" (fixed in v3.37.0), and 15 P2s (`.impeccable/critique/2026-12-07T13-53-20Z__static-close-src.md`).
+**Decision:** Chosen by the user. Built F2 (an action's result and Undo shown on the acted row and card, after the re-read), F5 (after a refusal the preparer's card leads with "Open KEY in Jira" and "Ask someone else to sign it off"; "Try to sign off again" becomes a link), F6 ("Waits on" everywhere), F8 (the confirm dialog links to the work item and names what the sign-off lets start), F9 (Undo shows its end time and lasts until 10 s before the server's 2-minute window), F12 (the chain explains "critical path"; the projected-finish line says which task was due when), F15 (a prepare notice has an ink dot, not green), F29 (plain dialog border) and F16 (projected finish, from 40rem up: on phones the hero has no room above the front task's action).
+**Not built (recorded, not cut silently):** F7 legend glyphs, F10 confirm before preparing someone else's task, F11 blocker keys linking to rows, F13 type-scale consolidation, F14 overdue highlight, and the P3s. F14 and F27 (filters at scale) stay a stated limit.
+**Evidence:** E-018.

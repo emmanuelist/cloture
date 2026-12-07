@@ -14,25 +14,27 @@ import {
   workdayName,
 } from "./format";
 import { ChainOf } from "./ChainSheet";
-import { chainModel } from "./chainModel";
+import { dateOfWorkday } from "../../../src/domain/workdays";
 import { initialsOf, Seal } from "./Seal";
 
 export type ActKind = "prepare" | "signOff" | "undoPrepare";
 export type Act = (kind: ActKind, key: string) => void;
 
 export interface Notice {
-  tone: "ok" | "refused" | "info";
+  /** ok: signed off · prepared: a prepare or its undo (not a sign-off, so not green) · refused · info. */
+  tone: "ok" | "prepared" | "refused" | "info";
   text: string;
   /** The task the notice is about: shown on that task's card when the sheet draws it. */
   key?: string;
-  /** Offer to take back a "prepared" mark just made (F6). */
-  undo?: boolean;
+  /** Offer to take back a "prepared" mark just made (F6): until this time (ms since epoch). */
+  undoUntil?: number;
 }
 
 /** The undo offer after marking a task prepared. */
 export function UndoButton({ notice, busyKey, onAct }: { notice: Notice; busyKey: string | null; onAct: Act }) {
-  if (!notice.undo || !notice.key) return null;
+  if (!notice.undoUntil || !notice.key) return null;
   const key = notice.key;
+  const until = new Date(notice.undoUntil);
   return (
     <button
       type="button"
@@ -40,7 +42,7 @@ export function UndoButton({ notice, busyKey, onAct }: { notice: Notice; busyKey
       disabled={busyKey !== null}
       onClick={() => onAct("undoPrepare", key)}
     >
-      {busyKey === key ? "Undoing…" : `Undo`}
+      {busyKey === key ? "Undoing…" : `Undo until ${clock(until)}`}
       <span className="visually-hidden"> marking {key} prepared</span>
     </button>
   );
@@ -76,6 +78,19 @@ function paceText({
 
 const ordinal = (n: number) =>
   `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+
+/**
+ * When the close ends if the rest of the path keeps its planned spacing: the planned last workday
+ * plus how far the front task is behind (F16). Said only when the path is behind.
+ */
+function projectedFinish(close: CloseView, lastWorkday: number): string {
+  const behind = close.pace.behindWorkdays;
+  if (behind <= 0) return "";
+  const front = close.tasks.find((t) => t.id === close.frontId);
+  const end = Math.max(lastWorkday + behind, close.todayWorkday);
+  const was = front && front.workday !== null ? `${front.key} was due ${workdayName(front.workday)}. ` : "";
+  return `${was}At this pace the close ends ${workdayName(end)}, ${weekdayDate(dateOfWorkday(end, close.periodEnd))}, not ${workdayName(lastWorkday)}.`;
+}
 
 /** What WD notation means: WD1 is the first workday after the month end, WD−1 the month's last. */
 const workdayTitle = (n: number) =>
@@ -146,6 +161,7 @@ export function Close(props: Props) {
   const todayDay = close.days.find((d) => d.workday === close.todayWorkday);
   const weekend = isWeekend(close.today);
   const pace = paceText(close.pace);
+  const finish = projectedFinish(close, lastWorkday);
   const groups = groupByDay(close);
   const rows = calendarRows(close);
   const links = pathLinks(close, rows);
@@ -154,11 +170,9 @@ export function Close(props: Props) {
     (g) => g.id !== "none" && Number(g.id) >= close.todayWorkday,
   );
   const jump = upcoming && upcoming !== groups[0] ? upcoming : null;
-  const noticeOnSheet =
-    notice?.key !== undefined &&
-    chainModel(close, props.viewer, nameOf, props.refusedKey).shown.some(
-      (n) => n.t.key === notice.key,
-    );
+  // A result about one task is shown where that task is (its card and its calendar row), so it is seen
+  // beside the button that was pressed (F2); the live region above still announces it once.
+  const noticeInline = notice?.key !== undefined && close.tasks.some((t) => t.key === notice.key);
 
   return (
     <>
@@ -223,6 +237,7 @@ export function Close(props: Props) {
                   )}
                 </span>
               )}
+              {finish && <span className="finish">{finish}</span>}
             </div>
           </div>
           <div className="headline">
@@ -290,10 +305,10 @@ export function Close(props: Props) {
         <div className="notice-slot" aria-live="polite" aria-atomic="true">
           {notice && (
             <p
-              className={`notice ${notice.tone}${noticeOnSheet ? " visually-hidden" : ""}`}
+              className={`notice ${notice.tone}${noticeInline ? " visually-hidden" : ""}`}
             >
               {notice.text}{" "}
-              {!noticeOnSheet && <UndoButton notice={notice} busyKey={props.busyKey} onAct={props.onAct} />}
+              {!noticeInline && <UndoButton notice={notice} busyKey={props.busyKey} onAct={props.onAct} />}
             </p>
           )}
         </div>
@@ -476,7 +491,7 @@ export function nodeStatus(
     const tried = o.justRefused
       ? "just tried to sign it off"
       : `tried to sign it off ${times(Math.max(1, t.refusals))}`;
-    return `Refused: ${who} prepared it and ${tried}. Anyone else can sign it off.`;
+    return `Refused: ${who} prepared it and ${tried}. ${o.mine ? "Ask someone else to sign it off." : "Anyone else can sign it off."}`;
   }
   if (t.state === "signed-off" && t.signedOff)
     return `Signed off by ${o.nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`;
@@ -499,6 +514,28 @@ export function FrontActions({
   if (task.state === "awaiting-signoff") {
     // The preparer may still try, so the refusal can be seen; the label says what will happen (D-014).
     const refused = task.refusals > 0;
+    if (mine && refused) {
+      // The refusal is on record; what the preparer needs now is a reviewer (F5).
+      return (
+        <div className="actions">
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => void router.open({ target: "issue", issueKey: task.key })}
+          >
+            Open {task.key} in Jira
+          </button>
+          <button
+            type="button"
+            className="linkbtn"
+            disabled={busy}
+            onClick={() => onAct("signOff", task.key)}
+          >
+            {busyKey === task.key ? "Signing…" : "Try to sign off again"}
+          </button>
+        </div>
+      );
+    }
     return (
       <div className="actions">
         <button
@@ -547,6 +584,7 @@ function SignOffCell({
   onAct,
   landKey,
   refusedKey,
+  notice,
 }: Named & { task: TaskView }) {
   const mine = t.prepared?.accountId === viewer;
   const preparer = t.prepared ? (mine ? "you" : nameOf(t.prepared.accountId)) : "";
@@ -594,8 +632,8 @@ function SignOffCell({
               ? `Awaiting sign-off · anyone but ${preparer}`
               : t.state === "blocked"
                 ? t.prepared
-                  ? `Can’t be signed off until ${keyList(t.openBlockers)} ${t.openBlockers.length === 1 ? "is" : "are"}`
-                  : `Blocked by ${keyList(t.openBlockers)}`
+                  ? `Waits on ${keyList(t.openBlockers)} before sign-off`
+                  : `Waits on ${keyList(t.openBlockers)}`
                 : "Ready to prepare"}
         </span>
         {t.refusals > 0 && t.state !== "signed-off" && (
@@ -621,6 +659,12 @@ function SignOffCell({
                   : "Mark prepared"}
             </button>
           </span>
+        )}
+        {notice?.key === t.key && (
+          <p className={`rowmsg ${notice.tone}`}>
+            <span aria-hidden="true">{notice.text.replace(`${t.key}: `, "")}</span>{" "}
+            <UndoButton notice={notice} busyKey={busyKey} onAct={onAct} />
+          </p>
         )}
       </div>
     </div>
