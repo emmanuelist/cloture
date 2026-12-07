@@ -12,6 +12,8 @@ export interface ChainNode {
   mine: boolean;
   /** An awaiting task with a refused self sign-off on record. */
   refused: boolean;
+  /** Before the front: already signed off. Phones fold these to one line. */
+  past: boolean;
 }
 
 /** The critical path as drawn: the whole path, and a window of four around the front. */
@@ -25,7 +27,7 @@ export function chainModel(
   const path = close.criticalPath
     .map((id) => byId.get(id))
     .filter((t): t is TaskView => t !== undefined)
-    .map((t): ChainNode => {
+    .map((t, i, all): ChainNode => {
       const refused = t.state === 'awaiting-signoff' && (refusedKey === t.key || t.refusals > 0);
       const tone: Tone = refused
         ? 'refused'
@@ -43,6 +45,7 @@ export function chainModel(
         preparer: t.prepared ? nameOf(t.prepared.accountId) : '',
         mine: t.prepared?.accountId === viewer,
         refused,
+        past: close.frontId !== null && i < all.findIndex((x) => x.id === close.frontId),
       };
     });
   const frontAt = close.frontId ? path.findIndex((n) => n.isFront) : path.length - 1;

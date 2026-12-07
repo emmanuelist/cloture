@@ -36,11 +36,20 @@ function ChainSheet(props: Named) {
     <section className="chain sheet" aria-labelledby="chain-h">
       <Head path={path} shown={shown.length} />
       <ol className="sheets">
-        {shown.map((n) => {
+        {shown.map((n, i) => {
           const { t } = n;
           const signer = t.signedOff ? nameOf(t.signedOff.accountId) : '';
           return (
-            <li key={t.id} className={`sheetrow ${n.tone}${n.isFront ? ' front' : ''}`} aria-current={n.isFront ? 'step' : undefined}>
+            <li
+              key={t.id}
+              className={`sheetrow ${n.tone}${n.isFront ? ' front' : ''}${n.past ? ' past' : ''}${shown[i - 1]?.t.signedOff ? ' from-signed' : ''}`}
+              aria-current={n.isFront ? 'step' : undefined}
+            >
+              {n.past && (
+                <span className="pastline">
+                  <KeyLink k={t.key} className="fk" /> <b>signed off by {signer || 'someone'}</b> · {keepDashes(t.summary)}
+                </span>
+              )}
               <span className="nwd">
                 {t.workday !== null && t.dueDate && (
                   <>
@@ -84,7 +93,8 @@ function ChainSheet(props: Named) {
               )}
               {n.isFront && (
                 <>
-                  <span className="ns">
+                  {/* An unrefused awaiting task needs no status line: the headline and the amber slot already say it. */}
+                  <span className="ns" hidden={t.state === 'awaiting-signoff' && !n.refused}>
                     {nodeStatus(t, { refused: n.refused, mine: n.mine, preparer: n.preparer, nameOf, justRefused: props.refusedKey === t.key })}
                   </span>
                   <FrontActions {...props} task={t} mine={n.mine} />
