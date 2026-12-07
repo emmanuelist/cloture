@@ -35,7 +35,11 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] Dependency order enforced on every surface: sign-off refused while a blocker is open (page and Rovo live; plain Jira by the trigger) — done when captured in E-012 — E-012: Rovo refused MEC-8 live (MEC-5 open); page offers no sign-off for blocked MEC-10; plain Jira follows from E-006 (not run separately)
 
 ### M3 · UI pass
-- [ ] (placeholder)
+- [ ] `impeccable critique` on the live page (design review + detector, isolated), every P0/P1 finding fixed and P2s fixed or recorded as cuts — done when a re-run critique shows no open P0/P1 and the score rises
+- [ ] Every state rendered at 375 and 1440 on the deployed app, light and dark: loading, error, no close project, empty project, all signed off, long content (long summaries, many tasks), no-Rovo site — done when the screenshots are in E-015 with 0 px horizontal overflow
+- [ ] Motion pass (`emil` review-animations): the sign-off stamp lands, the chain clears, reduced motion honoured — done when reviewed with findings fixed
+- [ ] First screen against the best reference in `internal/design/bar/` with logos masked; `ui-audit.mjs` shows no FAIL lines — done when recorded in E-015
+- [ ] `impeccable polish` final pass — done when its findings are fixed and the gate is green
 
 ### M4 · Proof surface
 - [ ] (placeholder)
