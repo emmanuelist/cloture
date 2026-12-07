@@ -91,3 +91,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** A, a row of single seals with text below (compact; the two-person rule only in words); B, the path on the close's workday axis with a today column and "the path is N workdays behind" (best at showing lateness; sparse at the start and the stamps were small).
 **Consequences:** `static/close/src/ChainSheet.tsx` and `chain-sheet.css`; forms A and B removed. A "Prepared" seal state added to the seal. Lateness from B is not shown; it can return as one line if wanted.
 **Evidence:** E-011 (screenshots kept in internal/: they show names).
+
+## D-014 · The preparer keeps a "Try to sign off" button; confirm/undo, calendar connectors and filters deferred · 2026-12-07 · accepted
+**Context:** The second dual-agent critique (23/40, `.impeccable/critique/2026-12-07T13-02-26Z__static-close-src.md`) rated P1 that the preparer's front card offers a sign-off Cloture will refuse, while the calendar row for the same task offers none. It also asked for a sign-off confirm, a prepare undo and a ledger reversal (F6), dependency connectors in the calendar (F10) and filters (F14).
+**Decision:** Chosen by the user. The button stays, so the refusal can be shown on the page, but it is labelled "Try to sign off KEY", in the secondary style, with "Cloture will refuse: you prepared it." until a refusal is on record. This pass fixes the copy, layout and owner findings (F1–F5, F7–F9, F11–F13, F15–F18, F21–F24). F6, F10 and F14 are deferred, not cut: open items in PLAN for the user to decide. F19 and F20 are deferred as P3. F25 was a false positive (the inactive heading is display:none).
+**Alternatives:** Remove the button for the preparer (the refusal is then shown only through Rovo and plain Jira); keep it unchanged.
+**Consequences:** Sign-off remains one click with no reversal until F6 is decided.
+**Evidence:** the critique snapshot above; E-016.

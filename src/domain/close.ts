@@ -21,6 +21,8 @@ export interface CloseTask {
   entity: string | null;
   /** Created by Cloture's sample-close seeder (label `cloture-demo`). */
   sample: boolean;
+  /** The Jira assignee's display name: who owns the task. Null or absent when unassigned. */
+  assignee?: string | null;
 }
 
 /** What the ledger holds for one task. */
@@ -39,6 +41,8 @@ export interface TaskView {
   summary: string;
   entity: string | null;
   sample: boolean;
+  /** Jira assignee's display name, or null when unassigned. */
+  assignee: string | null;
   dueDate: IsoDate | null;
   workday: number | null;
   statusName: string;
@@ -114,14 +118,15 @@ export function buildClose({ tasks, ledger, periodEnd, today, nameOf, viewer }: 
       summary: t.summary,
       entity: t.entity,
       sample: t.sample,
+      assignee: t.assignee ?? null,
       dueDate: t.dueDate,
       workday: t.dueDate ? workdayOf(t.dueDate, periodEnd) : null,
       statusName: t.statusName,
       state,
       prepared: entry.prepared ?? null,
       signedOff: entry.signedOff ?? null,
-      openBlockers: open.map((b) => byId.get(b)?.key ?? b),
-      blockedBy: blockers.map((b) => byId.get(b)?.key ?? b),
+      openBlockers: open.map((b) => byId.get(b)?.key ?? b).sort(byKey),
+      blockedBy: blockers.map((b) => byId.get(b)?.key ?? b).sort(byKey),
       refusals: entry.refusals ?? 0,
       onCriticalPath: false,
     };
@@ -281,6 +286,11 @@ export function headlineName(summary: string): string {
   return `${(at > 24 ? cut.slice(0, at) : cut).replace(/[\s,;:–-]+$/, '')}…`;
 }
 
+/** Orders work item keys as people read them: MEC-3 before MEC-12. */
+export function byKey(a: string, b: string): number {
+  return a.localeCompare(b, 'en', { numeric: true });
+}
+
 /** Names the task holding the close up, in its own words, and what it holds up. */
 function headline(
   views: readonly TaskView[],
@@ -312,12 +322,15 @@ function headline(
       const by = mine ? 'You' : front.prepared ? nameOf(front.prepared.accountId) : 'Someone';
       const who = mine ? 'someone else has to' : 'anyone else can';
       return {
-        title: `${headlineName(front.summary)} needs a second sign-off.`,
+        title: `${headlineName(front.summary)} needs someone else's sign-off.`,
         detail: `${by} prepared ${front.key}, so ${who} sign it off.${holds}`,
       };
     }
     case 'ready':
-      return { title: `${headlineName(front.summary)} hasn't been prepared.`, detail: `${front.key} is next on the critical path.${holds}` };
+      return {
+        title: `${headlineName(front.summary)} hasn't been prepared.`,
+        detail: `${front.key} is next on the critical path${front.assignee ? `, assigned to ${front.assignee}` : ''}.${holds}`,
+      };
     case 'blocked':
       return { title: `${headlineName(front.summary)} is blocked.`, detail: `${front.key} waits on ${front.openBlockers.join(', ')}.${holds}` };
     default:

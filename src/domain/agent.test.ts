@@ -55,7 +55,7 @@ describe('summarizeForAgent', () => {
     const s = summary({ '5': { prepared: { accountId: AMARA, at } } });
     expect(s.overdue.map((t) => t.key)).toEqual(['MEC-1', 'MEC-5', 'MEC-6', 'MEC-8']);
     expect(s.blocked.map((t) => [t.key, t.waitingOn])).toEqual([
-      ['MEC-8', ['MEC-6', 'MEC-5']],
+      ['MEC-8', ['MEC-5', 'MEC-6']],
       ['MEC-10', ['MEC-8']],
     ]);
     expect(s.awaitingSignOff).toEqual([

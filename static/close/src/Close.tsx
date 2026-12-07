@@ -49,11 +49,21 @@ function paceText({
   open,
 }: CloseView["pace"]): string {
   if (open === 0) return "";
-  const late = overdue > 0 ? ` · ${overdue} overdue` : "";
   if (behindWorkdays > 0)
-    return `Critical path ${behindWorkdays} ${behindWorkdays === 1 ? "workday" : "workdays"} behind${late}`;
-  return overdue > 0 ? `Critical path on time${late}` : "On schedule";
+    return `Critical path ${behindWorkdays} ${behindWorkdays === 1 ? "workday" : "workdays"} behind`;
+  return overdue > 0 ? "Critical path on time" : "On schedule";
 }
+
+const ordinal = (n: number) =>
+  `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+
+/** What WD notation means: WD1 is the first workday after the month end, WD−1 the month's last. */
+const workdayTitle = (n: number) =>
+  n > 0
+    ? `The ${ordinal(n)} workday after the month end`
+    : n === -1
+      ? "The last workday of the month being closed"
+      : `The ${ordinal(-n)}-last workday of the month being closed`;
 
 interface Props {
   project: CloseProject;
@@ -181,6 +191,14 @@ export function Close(props: Props) {
                   className={`pace${close.pace.behindWorkdays > 0 ? " behind" : ""}`}
                 >
                   {pace}
+                  {close.pace.overdue > 0 && (
+                    <>
+                      {" · "}
+                      <a href="#cal-h" className="overdue" onClick={skipTo("cal-h")}>
+                        {close.pace.overdue} overdue
+                      </a>
+                    </>
+                  )}
                 </span>
               )}
             </div>
@@ -188,6 +206,12 @@ export function Close(props: Props) {
           <div className="headline">
             <h1>{keepDashes(close.headline.title)}</h1>
             <p className="sub">{close.headline.detail}</p>
+            {waiting.length > 0 && (
+              <a href="#waiting-h" className="queue" onClick={skipTo("waiting-h")}>
+                {waiting.length} {waiting.length === 1 ? "task is" : "tasks are"} waiting for your sign-off
+                <span aria-hidden="true"> ↓</span>
+              </a>
+            )}
           </div>
         </div>
 
@@ -200,7 +224,7 @@ export function Close(props: Props) {
               <dd>{close.counts.signedOff}</dd>
             </div>
             <div className="c-awaiting">
-              <dt>Awaiting a second person</dt>
+              <dt>Awaiting sign-off</dt>
               <dd>{close.counts.awaiting}</dd>
             </div>
             <div className="c-ready">
@@ -309,7 +333,7 @@ export function Close(props: Props) {
                       d.workday === close.todayWorkday ? "date" : undefined
                     }
                   >
-                    <span>{workdayName(d.workday)}</span>
+                    <abbr title={workdayTitle(d.workday)}>{workdayName(d.workday)}</abbr>
                     <small>{shortDate(d.date)}</small>
                   </th>
                 ))}
@@ -361,7 +385,6 @@ export function Close(props: Props) {
         <section className="days" aria-labelledby="days-h">
           <div className="calhead">
             <h2 id="days-h">The close by workday</h2>
-            <Legend />
           </div>
           {jump && (
             <button
@@ -451,18 +474,24 @@ export function FrontActions({
 }: Props & { task: TaskView; mine: boolean }) {
   const busy = busyKey !== null;
   if (task.state === "awaiting-signoff") {
+    // The preparer may still try, so the refusal can be seen; the label says what will happen (D-014).
+    const refused = task.refusals > 0;
     return (
       <div className="actions">
         <button
           type="button"
           className={`btn ${mine ? "secondary" : "primary"}`}
           disabled={busy}
-          aria-describedby={mine ? `why-${task.id}` : undefined}
+          aria-describedby={mine && !refused ? `why-${task.id}` : undefined}
           onClick={() => onAct("signOff", task.key)}
         >
-          {busyKey === task.key ? "Signing…" : `Sign off ${task.key}`}
+          {busyKey === task.key
+            ? "Signing…"
+            : mine
+              ? `Try to sign off ${task.key}`
+              : `Sign off ${task.key}`}
         </button>
-        {mine && (
+        {mine && !refused && (
           <span className="why" id={`why-${task.id}`}>
             Cloture will refuse: you prepared it.
           </span>
@@ -496,7 +525,8 @@ function SignOffCell({
   landKey,
   refusedKey,
 }: Named & { task: TaskView }) {
-  const preparer = t.prepared ? nameOf(t.prepared.accountId) : "";
+  const mine = t.prepared?.accountId === viewer;
+  const preparer = t.prepared ? (mine ? "you" : nameOf(t.prepared.accountId)) : "";
   const canSign =
     t.state === "awaiting-signoff" && t.prepared?.accountId !== viewer;
   const refused =
@@ -516,21 +546,23 @@ function SignOffCell({
         <Seal
           state="refused"
           initials={initialsOf(preparer)}
-          label={`Refused: ${preparer} prepared this task and tried to sign it off`}
+          label={`Refused: ${mine ? "you" : preparer} prepared this task and tried to sign it off`}
         />
       ) : t.state === "awaiting-signoff" ? (
         <span className="blank-sm" role="img" aria-label="Awaiting sign-off" />
-      ) : null}
+      ) : (
+        <span className="noseal" aria-hidden="true" />
+      )}
       <div className="sotext">
         {t.prepared ? (
           <span className="att">
-            Prepared by <b>{preparer}</b> ·{" "}
+            Prepared by {mine ? "you" : <b>{preparer}</b>} ·{" "}
             <time dateTime={t.prepared.at} title={stampTime(t.prepared.at)}>
               {stampDay(t.prepared.at)}
             </time>
           </span>
         ) : (
-          <span className="att">Not prepared</span>
+          <span className="att">Not prepared · {t.assignee ? `assigned to ${t.assignee}` : "unassigned"}</span>
         )}
         <span className={`state ${t.state}`}>
           {t.state === "signed-off" && t.signedOff
@@ -538,7 +570,9 @@ function SignOffCell({
             : t.state === "awaiting-signoff"
               ? `Awaiting sign-off · anyone but ${preparer}`
               : t.state === "blocked"
-                ? `Blocked by ${keyList(t.openBlockers)}`
+                ? t.prepared
+                  ? `Can’t be signed off until ${keyList(t.openBlockers)} ${t.openBlockers.length === 1 ? "is" : "are"}`
+                  : `Blocked by ${keyList(t.openBlockers)}`
                 : "Ready to prepare"}
         </span>
         {t.refusals > 0 && t.state !== "signed-off" && (
@@ -579,7 +613,7 @@ function Legend() {
       </li>
       <li>
         <i className="lg-awaiting" />
-        Awaiting a second person
+        Awaiting sign-off
       </li>
       <li>
         <i className="lg-ready" />

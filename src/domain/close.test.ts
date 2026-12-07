@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildClose, headlineName, type CloseTask, type LedgerEntry } from './close';
+import { buildClose, byKey, headlineName, type CloseTask, type LedgerEntry } from './close';
 
 const END = '2026-11-30';
 const TODAY = '2026-12-03'; // WD3
@@ -64,7 +64,7 @@ describe('buildClose', () => {
   it('names what blocks the next step, and who may sign it off', () => {
     const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at } } });
     expect(v.frontId).toBe('8');
-    expect(v.headline.title).toBe('Bank reconciliation needs a second sign-off.');
+    expect(v.headline.title).toBe("Bank reconciliation needs someone else's sign-off.");
     expect(v.headline.detail).toBe(
       "Amara Okafor prepared CLOSE-8, so anyone else can sign it off. Until it's signed off, Intercompany matching can't start, nor 2 more tasks after it.",
     );
@@ -173,5 +173,19 @@ describe('buildClose', () => {
     const v = build([task('1', long, '2026-12-02'), task('2', 'Reporting pack', '2026-12-04', ['1'])]);
     expect(v.headline.title).toBe("Intercompany reconciliation between the UK… hasn't been prepared.");
     expect(v.tasks[0]?.summary).toBe(long);
+  });
+
+  it("names the front task's owner when it hasn't been prepared, and lists blockers in key order", () => {
+    const v = build([
+      { ...task('12', 'Bank rec', '2026-12-01'), assignee: 'Dana Okafor' },
+      task('3', 'Payroll', '2026-12-01'),
+      task('20', 'Consolidation', '2026-12-04', ['12', '3']),
+    ]);
+    expect(v.tasks.find((t) => t.key === 'CLOSE-12')?.assignee).toBe('Dana Okafor');
+    expect(v.tasks.find((t) => t.key === 'CLOSE-3')?.assignee).toBeNull();
+    expect(v.tasks.find((t) => t.key === 'CLOSE-20')?.openBlockers).toEqual(['CLOSE-3', 'CLOSE-12']);
+    expect(['MEC-12', 'MEC-3', 'MEC-10'].sort(byKey)).toEqual(['MEC-3', 'MEC-10', 'MEC-12']);
+    const one = build([{ ...task('12', 'Bank rec', '2026-12-01'), assignee: 'Dana Okafor' }, task('20', 'Consolidation', '2026-12-04', ['12'])]);
+    expect(one.headline.detail).toBe("CLOSE-12 is next on the critical path, assigned to Dana Okafor. Until it's signed off, Consolidation can't start.");
   });
 });
