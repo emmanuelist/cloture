@@ -27,6 +27,20 @@ sign it off." (7.4 s). MEC-8 is blocked by MEC-5, which is still open.
 Rovo shows "The request was invalid." beside a freshly rendered review card, before anything is
 confirmed. Confirming the card still runs the action and the real answer follows (seen twice).
 
-## Pending
-- Second account: sign off MEC-8 (expect refusal: MEC-5 still open), then sign off MEC-5
-  (expect Done, and it stays: no revert).
+## 4. Second account signs off MEC-5 through Rovo: allowed, and it stays Done
+The second account, in its own browser with the Cloture agent, asked Rovo to sign off MEC-8 and then
+MEC-5, confirming each card (reported by the user; the second account's chat was not captured here).
+
+Read back afterwards, as the preparer:
+- Jira REST `GET /issue/MEC-5`: status **Done**; changelog has exactly **one** status change,
+  To Do → Done by the second account at 2026-12-07T11:38:44Z; **0** comments (no revert, no notice).
+- `getClose`: MEC-5 `state: signed-off`, prepared by the preparer, signed off by the second account at
+  2026-12-07T11:38:44Z, `refusals: 1` (the preparer's earlier attempt is kept).
+- MEC-8: still **To Do**, 0 status changes, `signedOff: null`. That fits a dependency refusal, but
+  the ledger counts only self sign-off refusals, so the backend can't prove the reply. The
+  dependency-order case through Rovo needs the second account's Rovo reply captured.
+
+## Note: plain Rovo is not the Cloture agent
+The second account's first try used the default Rovo agent. It offered its own Jira tool, "Move from
+To Do to Done", which changes the status directly and never calls Cloture's action. That path is
+plain Jira, covered by the trigger (E-006). It was dismissed and not run.
