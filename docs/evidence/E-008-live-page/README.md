@@ -32,3 +32,6 @@ in internal/ (shows names).
 
 Found on the way: with MEC-6 signed, the headline points at MEC-8 ("blocked by MEC-5"), but MEC-5, the task someone can
 act on, is not on the drawn chain. The front should be the actionable task.
+
+**Front fixed (v3.11.0, 2026-12-07).** After the lead-in change the page shows MEC-6 (signed, AS) → MEC-5 "Ready to
+prepare now" with "Mark MEC-5 prepared" → MEC-8 → MEC-10; headline "Intercompany matching US–UK waits on MEC-5."
