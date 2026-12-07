@@ -84,3 +84,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Grant the user the project Administrators role on CLOSE and delete the spike tasks; seed alongside the spike tasks (rejected: mixed data on the demo surface).
 **Consequences:** Demo and evidence use MEC. The second account has browse, edit and transition permissions in MEC (checked 2026-12-06).
 **Evidence:** E-008.
+
+## D-013 · Signature component: the critical path as a sign-off sheet · 2026-12-07 · accepted
+**Context:** PLAN M1 asks for three forms of the seal-and-chain on real data, one chosen by screenshot. All three were rendered on the deployed app against the dev site's live close (MEC: MEC-6 prepared by one person, refused once, signed off by the second account; MEC-5 at the front) at 1440 and 375 px.
+**Decision:** C, the sign-off sheet. Each task on the drawn path carries two stamp positions, Prepared and Signed off, with a not-equal sign between them; a refused self sign-off shows the preparer's initials struck through, and a signed task notes the refusals it had first. Chosen by the user.
+**Alternatives:** A, a row of single seals with text below (compact; the two-person rule only in words); B, the path on the close's workday axis with a today column and "the path is N workdays behind" (best at showing lateness; sparse at the start and the stamps were small).
+**Consequences:** `static/close/src/ChainSheet.tsx` and `chain-sheet.css`; forms A and B removed. A "Prepared" seal state added to the seal. Lateness from B is not shown; it can return as one line if wanted.
+**Evidence:** E-011 (screenshots kept in internal/: they show names).

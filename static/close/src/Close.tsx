@@ -2,7 +2,7 @@ import { router } from '@forge/bridge';
 import type { CloseView, TaskView } from '../../../src/domain/close';
 import type { CloseProject } from '../../../src/domain/contract';
 import { clock, isWeekend, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
-import { ChainOf } from './ChainVariants';
+import { ChainOf } from './ChainSheet';
 import { initialsOf, Seal } from './Seal';
 
 export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
@@ -248,80 +248,6 @@ export function Close(props: Props) {
         </section>
       </main>
     </>
-  );
-}
-
-export function Chain(props: Named) {
-  const { close, nameOf, viewer } = props;
-  const byId = new Map(close.tasks.map((t) => [t.id, t]));
-  const path = close.criticalPath.map((id) => byId.get(id)).filter((t): t is TaskView => t !== undefined);
-  const frontAt = close.frontId ? path.findIndex((t) => t.id === close.frontId) : path.length - 1;
-  const start = Math.max(0, Math.min(frontAt - 1, path.length - 4));
-  const shown = path.slice(start, start + 4);
-  if (shown.length === 0) return null;
-
-  return (
-    <section className="chain" aria-labelledby="chain-h">
-      <h2 id="chain-h" className="chainhead">
-        Critical path
-        <span>
-          {path.length === shown.length ? `${path.length} ${path.length === 1 ? 'task' : 'tasks'}` : `${shown.length} of ${path.length} tasks`}
-        </span>
-      </h2>
-      <ol className="nodes">
-        {shown.map((t) => {
-          const isFront = t.id === close.frontId;
-          const preparer = t.prepared ? nameOf(t.prepared.accountId) : '';
-          const mine = t.prepared?.accountId === viewer;
-          // A refusal stays on record in the ledger, so the seal still shows it after a reload.
-          const refused = t.state === 'awaiting-signoff' && (props.refusedKey === t.key || t.refusals > 0);
-          const tone = refused
-            ? 'refused'
-            : t.state === 'signed-off'
-              ? 'signed'
-              : t.state === 'ready'
-                ? 'ready'
-                : t.state === 'awaiting-signoff'
-                  ? 'awaiting'
-                  : 'blocked';
-          return (
-            <li key={t.id} className={`node ${tone}${isFront ? ' front' : ''}`} aria-current={isFront ? 'step' : undefined}>
-              <div className={`sealbox${props.landKey === t.key ? ' land' : ''}`}>
-                {t.state === 'signed-off' && t.signedOff ? (
-                  <Seal
-                    state="signed"
-                    initials={initialsOf(nameOf(t.signedOff.accountId))}
-                    ring={shortDate(t.signedOff.at.slice(0, 10)).toUpperCase()}
-                    label={`Signed off by ${nameOf(t.signedOff.accountId)}`}
-                  />
-                ) : refused ? (
-                  <Seal state="refused" initials={initialsOf(preparer)} label={`Refused: ${preparer} prepared this task and tried to sign it off`} />
-                ) : t.state === 'awaiting-signoff' ? (
-                  <Seal state="empty" label="Awaiting sign-off" />
-                ) : (
-                  <span className="pend" aria-hidden="true">
-                    {t.workday !== null ? workdayName(t.workday) : '—'}
-                  </span>
-                )}
-              </div>
-              <div className="nt">
-                <span className="nwd">
-                  {t.workday !== null && t.dueDate && (
-                    <>
-                      <span className="nwdn">{workdayName(t.workday)}</span> {weekdayDate(t.dueDate)} ·{' '}
-                    </>
-                  )}
-                  <KeyLink k={t.key} className="fk" />
-                </span>
-                <strong>{t.summary}</strong>
-                <span className="ns">{nodeStatus(t, { refused, mine, preparer, nameOf, justRefused: props.refusedKey === t.key })}</span>
-                {isFront && <FrontActions task={t} mine={mine} {...props} />}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
   );
 }
 

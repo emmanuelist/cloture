@@ -2,13 +2,14 @@
 _Last verified: 2026-12-07 10:20 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
-**Milestone:** M1 · Walking skeleton (M0 done) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** signature component: three variants of the seal-and-chain on real data, one chosen by the user from screenshots (last M1 item).
+**Milestone:** M1 · Walking skeleton — all items done, awaiting confirmation · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
+**Next action:** user confirms M1; then M2 (Rovo agent actions over the close) per docs/PLAN.md.
 **Blocked on:** nothing.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
 |---|---|---|
+| Signature component: critical path as a sign-off sheet (Prepared ≠ Signed off per task), chosen by screenshot | live on the dev site, default render | D-013, E-011 |
 | Close page on real Jira data (dev site, MEC): workday numeral, critical-path chain, headline, counts, calendar; 375 and 1440 px | screenshots of the deployed app | E-008 |
 | Chain front is always actionable (off-path open blocker drawn as lead-in) | live: front moved MEC-8 → MEC-5 after MEC-6 signed; 2 tests | E-008 |
 | Two-person round trip: preparer refused, second account signs off, Jira moves to Done and it stays (trigger allows) | live on MEC-6, read back via REST + changelog | E-008 |
@@ -21,7 +22,7 @@ _Last verified: 2026-12-07 10:20 UTC_
 ## Deployed
 | What | Environment | Where | Last checked |
 |---|---|---|---|
-| Cloture v3.12.0 (close page, ledger actions, seeder, enforcement trigger) | Forge production | dev site (close project MEC); Jira Free site (close project MEC, team-managed; KAN holds spike data) — internal/ENV.md | 2026-12-06 17:55 UTC |
+| Cloture v3.16.0 (close page, ledger actions, seeder, enforcement trigger) | Forge production | dev site (close project MEC); Jira Free site (close project MEC, team-managed; KAN holds spike data) — internal/ENV.md | 2026-12-06 17:55 UTC |
 
 ## Broken or unverified
 - Dark mode on the deployed page: unverified

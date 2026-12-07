@@ -36,7 +36,7 @@ touching an integration. Site names and account details are in internal/ (not pu
 8. First load of a Forge page on a fresh install took ~20 s; seeding 15 issues + links + transitions took ~55 s. Show progress. (E-003)
 9. An app with a Marketplace licence or listing submission can't be shared by install link. (D-003)
 10. Install-link sharing needs a public vendor name, support contact and privacy policy URL on the Distribution page.
-11. Deploys occasionally fail once with "gcm_cipher_internal: bad decrypt"; an immediate retry succeeds.
+11. Deploys sometimes fail with "gcm_cipher_internal: bad decrypt", twice in a row on 2026-12-07; retrying succeeds. Script deploys with up to 3 attempts.
 12. **Trigger events "may take up to 3 minutes" to reach the app** (trigger docs, 2026-10-09). Measured 2026-12-06: event lag 0.7–1.9 s, move-to-revert 2.1–7.2 s over 12 runs (E-006). Copy may say "usually within seconds" with E-006 linked; never a guaranteed number.
 16. A resolver that returns bare `null` doesn't arrive in Custom UI as `null` (the page saw a truthy value with undefined fields). Always return an object, e.g. `{ project: null }`.
 17. `mypermissions` `ADMINISTER_PROJECTS` is false for a Jira admin who isn't in the project's admin role; check `ADMINISTER` too.

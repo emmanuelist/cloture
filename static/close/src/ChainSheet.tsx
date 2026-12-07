@@ -1,0 +1,98 @@
+/**
+ * The signature component: the critical path as a sign-off sheet. Every task
+ * carries two stamps, Prepared and Signed off, with a not-equal sign between
+ * them, because Cloture never lets one person make both. Chosen by the user
+ * from three forms rendered on live data (D-013, E-011).
+ */
+import { chainModel, type ChainNode } from './chainModel';
+import { FrontActions, KeyLink, nodeStatus, type Named } from './Close';
+import { shortDate, weekdayDate, workdayName } from './format';
+import { initialsOf, Seal } from './Seal';
+import './chain-sheet.css';
+
+/** The critical path, drawn as the sign-off sheet (D-013). */
+export function ChainOf(props: Named) {
+  return <ChainSheet {...props} />;
+}
+
+const stampDate = (at: string) => shortDate(at.slice(0, 10)).toUpperCase();
+
+function Head({ path, shown }: { path: ChainNode[]; shown: number }) {
+  return (
+    <h2 id="chain-h" className="chainhead">
+      Critical path
+      <span>{path.length === shown ? `${path.length} ${path.length === 1 ? 'task' : 'tasks'}` : `${shown} of ${path.length} tasks`}</span>
+    </h2>
+  );
+}
+
+/* ---- C · Sign-off sheet: two stamps per task, never the same hand ---- */
+
+function ChainSheet(props: Named) {
+  const { close, nameOf } = props;
+  const { path, shown } = chainModel(close, props.viewer, nameOf, props.refusedKey);
+  if (shown.length === 0) return null;
+  return (
+    <section className="chain sheet" aria-labelledby="chain-h">
+      <Head path={path} shown={shown.length} />
+      <ol className="sheets">
+        {shown.map((n) => {
+          const { t } = n;
+          const signer = t.signedOff ? nameOf(t.signedOff.accountId) : '';
+          return (
+            <li key={t.id} className={`sheetrow ${n.tone}${n.isFront ? ' front' : ''}`} aria-current={n.isFront ? 'step' : undefined}>
+              <span className="nwd">
+                {t.workday !== null && t.dueDate && (
+                  <>
+                    <span className="nwdn">{workdayName(t.workday)}</span> {weekdayDate(t.dueDate)} ·{' '}
+                  </>
+                )}
+                <KeyLink k={t.key} className="fk" />
+              </span>
+              <strong>{t.summary}</strong>
+              <div className="stamps">
+                <figure className={`slot${t.prepared ? ' filled' : ''}`}>
+                  {t.prepared ? (
+                    <Seal state="prepared" initials={initialsOf(n.preparer)} ring={stampDate(t.prepared.at)} label={`Prepared by ${n.preparer}`} />
+                  ) : (
+                    <span className="blank" aria-hidden="true" />
+                  )}
+                  <figcaption>{t.prepared ? `Prepared · ${n.mine ? 'you' : n.preparer}` : 'Prepared'}</figcaption>
+                </figure>
+                <span className={`neq${t.signedOff ? ' held' : ''}`} title="Signed off by someone other than the preparer" aria-hidden="true">
+                  ≠
+                </span>
+                <figure className={`slot${t.signedOff || n.refused ? ' filled' : ''}`}>
+                  <span className={`sealbox${props.landKey === t.key ? ' land' : ''}`}>
+                    {t.signedOff ? (
+                      <Seal state="signed" initials={initialsOf(signer)} ring={stampDate(t.signedOff.at)} label={`Signed off by ${signer}`} />
+                    ) : n.refused ? (
+                      <Seal state="refused" initials={initialsOf(n.preparer)} label={`Refused: ${n.preparer} prepared it`} />
+                    ) : (
+                      <span className="blank" aria-hidden="true" />
+                    )}
+                  </span>
+                  <figcaption>{t.signedOff ? `Signed off · ${signer}` : n.refused ? 'Refused · same person' : 'Signed off'}</figcaption>
+                </figure>
+              </div>
+              {t.refusals > 0 && t.signedOff && (
+                <span className="sheetnote">
+                  {n.preparer || 'The preparer'} was refused {t.refusals === 1 ? 'once' : `${t.refusals} times`} first.
+                </span>
+              )}
+              {n.isFront && (
+                <>
+                  <span className="ns">
+                    {nodeStatus(t, { refused: n.refused, mine: n.mine, preparer: n.preparer, nameOf, justRefused: props.refusedKey === t.key })}
+                  </span>
+                  <FrontActions {...props} task={t} mine={n.mine} />
+                </>
+              )}
+              {!n.isFront && t.state === 'blocked' && <span className="ns">Waits on {t.openBlockers.join(', ')}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
