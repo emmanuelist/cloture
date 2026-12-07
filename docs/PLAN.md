@@ -52,7 +52,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 ### M4 · Proof surface
 - [ ] README as a proof surface (drafted 2026-12-07; install link, setup steps, video and cover image still to add): thesis, the problem, the three-surface rule with its evidence, the Rovo eval, "verify without trusting this README", architecture, limits — done when every factual sentence has a verified claims row
 - [x] Clean clone reproduces the tests: `git clone`, `npm ci`, `npm test` with no keys — done when a run from a fresh clone is recorded — E-022 (re-run before the repo goes public)
-- [ ] Cloture install link (user, in the developer console: Distribution → sharing) and setup steps a judge can follow on a clean Jira site — done when the link installs v-final on a fresh site and the first run works (re-run of E-003 on Cloture, not the spike)
+- [ ] Cloture install link (generated 2026-12-07 for v3.43.0, D-018; regenerate after the final deploy) and setup steps a judge can follow on a clean Jira site — done when the link installs v-final on a fresh site and the first run works (re-run of E-003 on Cloture, not the spike)
 - [x] Decide (user): README cover image and video show the demo accounts' display names (the preparer's initials and the second account's name) — keep, or rename the second account first — D-017: keep; MIT licence added
 - [ ] Demo reset, then run of show and video script (docs/RUNOFSHOW.md, docs/VIDEO.md) — done when the script is timed under 5:00 and every narrated sentence has a claims row
 - [ ] Video recorded on the finished UI and uploaded (public YouTube, <5 min, no copyrighted music) — done when the link plays logged-out

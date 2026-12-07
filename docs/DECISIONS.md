@@ -119,3 +119,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:** Screenshots no longer need to stay in internal/ only because of these two names; the user's email still never appears. LICENSE added; package.json says MIT.
 **Evidence:** user's answer in session, 2026-12-07.
 
+## D-018 · Cloture shared by link; declares that it stores personal data · 2026-12-07 · accepted
+**Context:** Judges install from a link. The sharing form asks whether the app stores personal data; Cloture's ledger keeps Atlassian account IDs with timestamps in Forge storage. The public privacy policy described only the spike ("keeps no copy of your data"), which is false for Cloture.
+**Decision:** Privacy policy rewritten to say what Cloture reads, stores (close project, period, preparer and signer account IDs with times, refusal counts) and does on its own (moves unsigned Done tasks back, with a comment); terms name Cloture. Sharing with anyone; personal data: Yes. (User's choice; the user delegated approval of the policy text after it was checked against the code.)
+**Alternatives:** Answer No (Forge storage is Atlassian-hosted); let the user fill the form.
+**Consequences:** The install link pins a deployment time: regenerate it after the final deploy. Re-check the policy if storage changes.
+**Evidence:** forge-apps-legal 5c462f7; developer console Distribution page read back 2026-12-07.
+
