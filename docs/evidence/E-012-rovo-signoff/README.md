@@ -29,16 +29,31 @@ confirmed. Confirming the card still runs the action and the real answer follows
 
 ## 4. Second account signs off MEC-5 through Rovo: allowed, and it stays Done
 The second account, in its own browser with the Cloture agent, asked Rovo to sign off MEC-8 and then
-MEC-5, confirming each card (reported by the user; the second account's chat was not captured here).
+MEC-5, confirming each card. Screenshots of the second account's chat (private):
+- "Sign off MEC-8" → review card → "I couldn't sign off MEC-8. The action was refused because MEC-5
+  must be signed off first, as this task depends on it." (**dependency order, through Rovo**)
+- "Sign off MEC-5" → review card → "MEC-5 has been signed off by <second account>, and Jira has
+  moved it to Done."
 
 Read back afterwards, as the preparer:
 - Jira REST `GET /issue/MEC-5`: status **Done**; changelog has exactly **one** status change,
   To Do → Done by the second account at 2026-12-07T11:38:44Z; **0** comments (no revert, no notice).
 - `getClose`: MEC-5 `state: signed-off`, prepared by the preparer, signed off by the second account at
   2026-12-07T11:38:44Z, `refusals: 1` (the preparer's earlier attempt is kept).
-- MEC-8: still **To Do**, 0 status changes, `signedOff: null`. That fits a dependency refusal, but
-  the ledger counts only self sign-off refusals, so the backend can't prove the reply. The
-  dependency-order case through Rovo needs the second account's Rovo reply captured.
+- MEC-8: still **To Do**, 0 status changes, `signedOff: null`, consistent with the refusal on screen.
+  (The ledger counts only self sign-off refusals, so the screenshot is the record of the reply.)
+
+## 5. Dependency order on the page
+MEC-10 (blocked by MEC-8, which is prepared but not signed off) was marked prepared through the page's
+own `prepare` resolver (2026-12-07T11:44:45Z; result read back: prepared, To Do). The page, reloaded,
+draws MEC-10 with "Prepared · you", an empty Signed-off slot and "Waits on MEC-8", and offers **no
+Sign off button** for it: a prepared task with an open blocker has state `blocked`, and the page
+offers sign-off only in state `awaiting-signoff`. The backend refuses it as well (`DEPENDENCIES_OPEN`,
+unit-tested in `src/domain/signoff.test.ts`); that refusal was not triggered live from the page,
+because the page gives no way to ask.
+
+Plain Jira: a move to Done needs a sign-off on the ledger (E-006), and a sign-off can't be recorded
+while a blocker is open, so the trigger reverts it. Not run separately for a blocked task.
 
 ## Note: plain Rovo is not the Cloture agent
 The second account's first try used the default Rovo agent. It offered its own Jira tool, "Move from
