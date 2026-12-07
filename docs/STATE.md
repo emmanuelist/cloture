@@ -22,7 +22,7 @@ _Last verified: 2026-12-07 10:20 UTC_
 ## Deployed
 | What | Environment | Where | Last checked |
 |---|---|---|---|
-| Cloture v3.16.0 (close page, ledger actions, seeder, enforcement trigger) | Forge production | dev site (close project MEC); Jira Free site (close project MEC, team-managed; KAN holds spike data) — internal/ENV.md | 2026-12-06 17:55 UTC |
+| Cloture, latest build (sign-off sheet; version number not captured) | Forge production | dev site (close project MEC); Jira Free site (close project MEC, team-managed; KAN holds spike data) — internal/ENV.md | 2026-12-07 (sheet seen live on the dev site) |
 
 ## Broken or unverified
 - Dark mode on the deployed page: unverified
