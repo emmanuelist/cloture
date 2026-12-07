@@ -8,7 +8,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 | M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; Forge app `cloture` deployed to production and installed on a site, gate green; enforcement trigger spiked (risk #1); design direction locked before any UI code: the best interfaces in the category captured into `internal/design/bar/`, `impeccable shape` run, three concepts, one chosen by screenshot | 2026-12-08T03:29Z | done (awaiting confirmation) |
 | M1 | Walking skeleton | 40% | On the deployed app: first-run setup picks or creates the close project; seeding creates a real close in Jira; the page reads it back; one task goes prepared → signed off through the ledger and the Jira status follows; the signature component (workday calendar + stamp) renders real data, chosen from three variants | 2026-12-13T00:59Z | |
 | M2 | Core claim | 65% | The thesis end to end with real data: self-sign-off refused in the page, refused through Rovo, and reverted in plain Jira; dependency order enforced; Rovo answers "what's blocking Day 3" from the computed critical path (eval re-run, pass rate recorded) | 2026-12-17T02:54Z | |
-| M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; first screen beats the best reference with logos masked; empty, loading, error, no-Rovo and long-content states rendered at 375 and 1440 | 2026-12-18T18:04Z | |
+| M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; first screen beats the best reference with logos masked; empty, loading, error, no-Rovo and long-content states rendered at 375 and 1440 | 2026-12-18T18:04Z | done (confirmed 2026-12-07) |
 | M4 | Proof surface | freeze | README proof section; every claim has a verified row in the claims table; clean-site install re-run on the final build; demo video recorded on the finished UI; benchmark run | 2026-12-20T20:00Z | |
 | M5 | Submitted | deadline − buffer | Devpost form submitted with the verbatim thesis, install link and setup steps; preflight passed | 2026-12-21T20:00Z | |
 
@@ -50,7 +50,14 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] `impeccable polish` final pass — done when its findings are fixed and the gate is green — v3.43.0, E-021. Kept by choice: the preparer's front card leads with "Open MEC-8 in Jira", since the preparer can't sign it off; the downstream count is in the headline ("nor 3 more tasks after it")
 
 ### M4 · Proof surface
-- [ ] (placeholder)
+- [ ] README as a proof surface (drafted 2026-12-07; install link, setup steps, video and cover image still to add): thesis, the problem, the three-surface rule with its evidence, the Rovo eval, "verify without trusting this README", architecture, limits — done when every factual sentence has a verified claims row
+- [x] Clean clone reproduces the tests: `git clone`, `npm ci`, `npm test` with no keys — done when a run from a fresh clone is recorded — E-022 (re-run before the repo goes public)
+- [ ] Cloture install link (user, in the developer console: Distribution → sharing) and setup steps a judge can follow on a clean Jira site — done when the link installs v-final on a fresh site and the first run works (re-run of E-003 on Cloture, not the spike)
+- [ ] Decide (user): README cover image and video show the demo accounts' display names (the preparer's initials and the second account's name) — keep, or rename the second account first
+- [ ] Demo reset, then run of show and video script (docs/RUNOFSHOW.md, docs/VIDEO.md) — done when the script is timed under 5:00 and every narrated sentence has a claims row
+- [ ] Video recorded on the finished UI and uploaded (public YouTube, <5 min, no copyrighted music) — done when the link plays logged-out
+- [ ] Claims table re-checked against live state; `ui-audit.mjs` on the public pages (README once public, legal pages) — done when every row is `verified` with today's date or removed
+- [ ] `/benchmark` — done when its ranked fixes are done or recorded as cuts by the user
 
 ### M5 · Submitted
 - [ ] (placeholder)
