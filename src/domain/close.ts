@@ -128,6 +128,14 @@ export function buildClose({ tasks, ledger, periodEnd, today, nameOf }: BuildInp
   if (path.length > 0 && path.every(signed) && views.some((v) => v.state !== 'signed-off')) {
     path = criticalPath(views, byId, (id) => !signed(id));
   }
+  // The front must be a task someone can act on. If the first open task on the
+  // path is blocked by open work off the path (a parallel blocker), walk back
+  // through its open blockers and draw that lead-in just before it.
+  const firstOpen = path.findIndex((id) => !signed(id));
+  if (firstOpen >= 0) {
+    const lead = leadIn(path[firstOpen] ?? '', byId, viewById, signed, new Set(path));
+    path = [...path.slice(0, firstOpen), ...lead, ...path.slice(firstOpen)];
+  }
   for (const id of path) {
     const v = viewById.get(id);
     if (v) v.onCriticalPath = true;
@@ -164,6 +172,39 @@ export function buildClose({ tasks, ledger, periodEnd, today, nameOf }: BuildInp
       refusals: views.reduce((n, v) => n + v.refusals, 0),
     },
   };
+}
+
+/**
+ * Open tasks that must finish before `id`, ending with one nobody else blocks:
+ * from `id` step to its earliest-due open blocker, until a task is not blocked.
+ * Returned in working order (first to do first). Stops on cycles.
+ */
+function leadIn(
+  id: string,
+  byId: ReadonlyMap<string, CloseTask>,
+  viewById: ReadonlyMap<string, TaskView>,
+  signed: (id: string) => boolean,
+  taken: ReadonlySet<string>,
+): string[] {
+  const chain: string[] = [];
+  const seen = new Set(taken);
+  let at = viewById.get(id);
+  while (at && at.state === 'blocked') {
+    const next = (byId.get(at.id)?.blockedBy ?? [])
+      .filter((b) => !signed(b) && !seen.has(b))
+      .map((b) => viewById.get(b))
+      .filter((v): v is TaskView => v !== undefined)
+      .sort(
+        (a, b) =>
+          (a.workday ?? Number.POSITIVE_INFINITY) - (b.workday ?? Number.POSITIVE_INFINITY) ||
+          a.key.localeCompare(b.key, 'en', { numeric: true }),
+      )[0];
+    if (!next) break;
+    seen.add(next.id);
+    chain.unshift(next.id);
+    at = next;
+  }
+  return chain;
 }
 
 /**

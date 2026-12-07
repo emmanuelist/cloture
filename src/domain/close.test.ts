@@ -76,6 +76,34 @@ describe('buildClose', () => {
     expect(v.headline.detail).toContain("CLOSE-12 hasn't been prepared yet.");
   });
 
+  it('puts an off-path open blocker at the front instead of a blocked task', () => {
+    // UK rec (8) is signed; US rec (9) also blocks intercompany (12) and is not on the drawn path.
+    const tasks = [...CHAIN, task('9', 'Bank reconciliation US', '2026-12-01')];
+    tasks[1] = task('12', 'Intercompany matching', '2026-12-02', ['8', '9']);
+    const v = build(tasks, { '8': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } } });
+    expect(v.frontId).toBe('9');
+    expect(v.criticalPath).toEqual(['8', '9', '12', '24', '27']);
+    expect(v.tasks.find((t) => t.key === 'CLOSE-9')?.onCriticalPath).toBe(true);
+    expect(v.headline.title).toBe('Intercompany matching waits on CLOSE-9.');
+    expect(v.headline.detail).toContain("CLOSE-9 hasn't been prepared yet.");
+  });
+
+  it('walks back through several open blockers to the one that can start', () => {
+    const tasks = [
+      task('1', 'Start', '2026-12-01'),
+      task('2', 'Middle', '2026-12-02', ['1']),
+      task('3', 'Side start', '2026-11-27'),
+      task('4', 'Side middle', '2026-11-30', ['3']),
+      task('5', 'End', '2026-12-04', ['2', '4']),
+    ];
+    const v = build(tasks, {
+      '1': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } },
+      '2': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } },
+    });
+    expect(v.frontId).toBe('3');
+    expect(v.criticalPath.slice(-3)).toEqual(['3', '4', '5']);
+  });
+
   it('reports a fully signed-off close instead of a blocker', () => {
     const done: LedgerEntry = { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } };
     const v = build(CHAIN, Object.fromEntries(CHAIN.map((t) => [t.id, done])));
