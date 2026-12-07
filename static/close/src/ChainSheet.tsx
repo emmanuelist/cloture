@@ -102,8 +102,9 @@ function ChainSheet(props: Named) {
                 </>
               )}
               {!n.isFront && t.state === 'blocked' && <span className="ns">Waits on {t.openBlockers.join(', ')}</span>}
-              {props.notice?.key === t.key && (
+              {props.notice?.key === t.key && props.notice.tone !== 'refused' && (
                 // A visual copy beside the action; screen readers hear the live region in <main>.
+                // A refusal needs none: the card's status line already turns into it.
                 <p className={`sheetmsg ${props.notice.tone}`} aria-hidden="true">
                   {props.notice.text.replace(`${t.key}: `, '')}
                 </p>
