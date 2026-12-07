@@ -1,0 +1,168 @@
+{
+ "01-A": {
+  "startedAtUtc": "2026-12-07T17:11:49.940Z",
+  "secs": 6.01,
+  "events": []
+ },
+ "02-A": {
+  "startedAtUtc": "2026-12-07T17:11:58.402Z",
+  "secs": 8.85,
+  "events": []
+ },
+ "03-A": {
+  "startedAtUtc": "2026-12-07T17:12:10.303Z",
+  "secs": 9.29,
+  "events": []
+ },
+ "04-A": {
+  "startedAtUtc": "2026-12-07T17:12:32.215Z",
+  "secs": 34.82,
+  "events": [
+   {
+    "event": "drop",
+    "atSecs": 5.21,
+    "utc": "2026-12-07T17:12:37.421Z"
+   },
+   {
+    "event": "jira-done",
+    "atSecs": 7.05,
+    "utc": "2026-12-07T17:12:39.262Z"
+   },
+   {
+    "event": "jira-back",
+    "atSecs": 12.16,
+    "utc": "2026-12-07T17:12:44.378Z"
+   },
+   {
+    "event": "board-back",
+    "atSecs": 13.03,
+    "utc": "2026-12-07T17:12:45.241Z"
+   },
+   {
+    "event": "open-task",
+    "atSecs": 15.54,
+    "utc": "2026-12-07T17:12:47.753Z"
+   },
+   {
+    "event": "tab-Comments",
+    "atSecs": 24.18,
+    "utc": "2026-12-07T17:12:56.395Z"
+   },
+   {
+    "event": "tab-History",
+    "atSecs": 30.09,
+    "utc": "2026-12-07T17:13:02.305Z"
+   }
+  ]
+ },
+ "05-A": {
+  "startedAtUtc": "2026-12-07T17:14:26.399Z",
+  "secs": 37.24,
+  "events": [
+   {
+    "event": "sent",
+    "atSecs": 17.23,
+    "utc": "2026-12-07T17:14:43.625Z"
+   },
+   {
+    "event": "review-card",
+    "atSecs": 22.39,
+    "utc": "2026-12-07T17:14:48.788Z"
+   },
+   {
+    "event": "confirmed",
+    "atSecs": 25.03,
+    "utc": "2026-12-07T17:14:51.431Z"
+   },
+   {
+    "event": "answered",
+    "atSecs": 33.23,
+    "utc": "2026-12-07T17:14:59.630Z"
+   }
+  ]
+ },
+ "06-B": {
+  "startedAtUtc": "2026-12-07T17:15:30.203Z",
+  "secs": 30.3,
+  "events": [
+   {
+    "event": "sent",
+    "atSecs": 12.87,
+    "utc": "2026-12-07T17:15:43.078Z"
+   },
+   {
+    "event": "answered",
+    "atSecs": 25.29,
+    "utc": "2026-12-07T17:15:55.494Z"
+   }
+  ]
+ },
+ "07-A": {
+  "startedAtUtc": "2026-12-07T17:16:22.110Z",
+  "secs": 36.06,
+  "events": [
+   {
+    "event": "seal-on-preparer-page",
+    "atSecs": 20.41,
+    "utc": "2026-12-07T17:16:42.522Z"
+   }
+  ]
+ },
+ "07-B": {
+  "startedAtUtc": "2026-12-07T17:16:22.110Z",
+  "secs": 24.4,
+  "events": [
+   {
+    "event": "sent",
+    "atSecs": 2.55,
+    "utc": "2026-12-07T17:16:24.660Z"
+   },
+   {
+    "event": "review-card",
+    "atSecs": 8.21,
+    "utc": "2026-12-07T17:16:30.323Z"
+   },
+   {
+    "event": "confirmed",
+    "atSecs": 10.87,
+    "utc": "2026-12-07T17:16:32.984Z"
+   },
+   {
+    "event": "answered",
+    "atSecs": 20.34,
+    "utc": "2026-12-07T17:16:42.450Z"
+   }
+  ]
+ },
+ "08-B": {
+  "startedAtUtc": "2026-12-07T17:17:10.838Z",
+  "secs": 20.94,
+  "events": [
+   {
+    "event": "sent",
+    "atSecs": 2.56,
+    "utc": "2026-12-07T17:17:13.399Z"
+   },
+   {
+    "event": "review-card",
+    "atSecs": 7.93,
+    "utc": "2026-12-07T17:17:18.772Z"
+   },
+   {
+    "event": "confirmed",
+    "atSecs": 10.56,
+    "utc": "2026-12-07T17:17:21.400Z"
+   },
+   {
+    "event": "answered",
+    "atSecs": 16.9,
+    "utc": "2026-12-07T17:17:27.738Z"
+   }
+  ]
+ },
+ "09-A": {
+  "startedAtUtc": "2026-12-07T17:18:04.245Z",
+  "secs": 4,
+  "events": []
+ }
+}
