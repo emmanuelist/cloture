@@ -69,12 +69,14 @@ export async function readClose(): Promise<{ result: CloseResult; tasks: JiraTas
     people.filter((p): p is string => typeof p === 'string'),
   );
   const now = today();
+  const viewer = (await me()).accountId;
   const close = buildClose({
     tasks,
     ledger,
     periodEnd: settings.periodEnd ?? previousMonthEnd(now),
     today: now,
     nameOf: (id) => names.get(id) ?? 'someone',
+    viewer,
   });
   return {
     result: {
@@ -82,7 +84,7 @@ export async function readClose(): Promise<{ result: CloseResult; tasks: JiraTas
       project: { key: settings.closeProjectKey, name },
       close,
       names: Object.fromEntries(names),
-      viewer: (await me()).accountId,
+      viewer,
     },
     tasks,
   };

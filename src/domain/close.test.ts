@@ -64,16 +64,38 @@ describe('buildClose', () => {
   it('names what blocks the next step, and who may sign it off', () => {
     const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at } } });
     expect(v.frontId).toBe('8');
-    expect(v.headline.title).toBe('Intercompany matching waits on a second person.');
-    expect(v.headline.detail).toBe('Amara Okafor prepared CLOSE-8, so anyone else can sign it off. It was due on WD1.');
+    expect(v.headline.title).toBe('Bank reconciliation needs a second sign-off.');
+    expect(v.headline.detail).toBe(
+      "Amara Okafor prepared CLOSE-8, so anyone else can sign it off. Until it's signed off, Intercompany matching can't start, nor 2 more tasks after it.",
+    );
+  });
+
+  it('speaks to the preparer as "you"', () => {
+    const v = buildClose({
+      tasks: CHAIN,
+      ledger: new Map([['8', { prepared: { accountId: AMARA, at } }]]),
+      periodEnd: END,
+      today: TODAY,
+      nameOf,
+      viewer: AMARA,
+    });
+    expect(v.headline.detail).toMatch(/^You prepared CLOSE-8, so someone else has to sign it off\./);
+  });
+
+  it('says how far behind the close is', () => {
+    // Today WD3; the front (bank rec, WD1) is 2 workdays late; payroll (WD-2) and intercompany (WD2) are also past due.
+    const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at } } });
+    expect(v.pace).toEqual({ behindWorkdays: 2, overdue: 3, open: 5 });
+    const done = build(CHAIN.slice(0, 1), { '8': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } } });
+    expect(done.pace).toEqual({ behindWorkdays: 0, overdue: 0, open: 0 });
   });
 
   it('moves the front along the path after a sign-off', () => {
     const v = build(CHAIN, { '8': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at } } });
     expect(v.frontId).toBe('12');
     expect(v.tasks.find((t) => t.key === 'CLOSE-12')?.state).toBe('ready');
-    expect(v.headline.title).toBe('Consolidation waits on CLOSE-12.');
-    expect(v.headline.detail).toContain("CLOSE-12 hasn't been prepared yet.");
+    expect(v.headline.title).toBe("Intercompany matching hasn't been prepared.");
+    expect(v.headline.detail).toBe("CLOSE-12 is next on the critical path. Until it's signed off, Consolidation can't start, nor 1 more task after it.");
   });
 
   it('puts an off-path open blocker at the front instead of a blocked task', () => {
@@ -84,8 +106,8 @@ describe('buildClose', () => {
     expect(v.frontId).toBe('9');
     expect(v.criticalPath).toEqual(['8', '9', '12', '24', '27']);
     expect(v.tasks.find((t) => t.key === 'CLOSE-9')?.onCriticalPath).toBe(true);
-    expect(v.headline.title).toBe('Intercompany matching waits on CLOSE-9.');
-    expect(v.headline.detail).toContain("CLOSE-9 hasn't been prepared yet.");
+    expect(v.headline.title).toBe("Bank reconciliation US hasn't been prepared.");
+    expect(v.headline.detail).toContain("Until it's signed off, Intercompany matching can't start");
   });
 
   it('walks back through several open blockers to the one that can start', () => {

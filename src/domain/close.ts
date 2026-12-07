@@ -74,6 +74,8 @@ export interface CloseView {
   /** The first task on the critical path that isn't signed off. */
   frontId: string | null;
   headline: Headline;
+  /** How far the close is behind: the front task's lateness in workdays, and open tasks past their due workday. */
+  pace: { behindWorkdays: number; overdue: number; open: number };
   counts: { signedOff: number; awaiting: number; ready: number; blocked: number; refusals: number };
 }
 
@@ -84,12 +86,14 @@ export interface BuildInput {
   today: IsoDate;
   /** Display name for an account id; the resolver reads names from Jira. */
   nameOf: (accountId: AccountId) => string;
+  /** The person reading the close, so the headline can say "you". */
+  viewer?: AccountId;
 }
 
 const MIN_DAY = -2;
 const MAX_DAY = 5;
 
-export function buildClose({ tasks, ledger, periodEnd, today, nameOf }: BuildInput): CloseView {
+export function buildClose({ tasks, ledger, periodEnd, today, nameOf, viewer }: BuildInput): CloseView {
   const byId = new Map(tasks.map((t) => [t.id, t]));
   const signed = (id: string) => ledger.get(id)?.signedOff !== undefined;
 
@@ -163,7 +167,8 @@ export function buildClose({ tasks, ledger, periodEnd, today, nameOf }: BuildInp
     tasks: views,
     criticalPath: path,
     frontId,
-    headline: headline(views, path, frontId, viewById, todayWorkday, nameOf),
+    headline: headline(views, path, frontId, viewById, nameOf, viewer),
+    pace: pace(views, frontId ? viewById.get(frontId) : undefined, todayWorkday),
     counts: {
       signedOff: views.filter((v) => v.state === 'signed-off').length,
       awaiting: views.filter((v) => v.state === 'awaiting-signoff').length,
@@ -259,13 +264,23 @@ export function criticalPath(
   return path.reverse();
 }
 
+function pace(views: readonly TaskView[], front: TaskView | undefined, todayWorkday: number): CloseView['pace'] {
+  const open = views.filter((v) => v.state !== 'signed-off');
+  return {
+    behindWorkdays: front?.workday != null ? Math.max(0, todayWorkday - front.workday) : 0,
+    overdue: open.filter((v) => v.workday !== null && v.workday < todayWorkday).length,
+    open: open.length,
+  };
+}
+
+/** Names the task holding the close up, in its own words, and what it holds up. */
 function headline(
   views: readonly TaskView[],
   path: readonly string[],
   frontId: string | null,
   viewById: ReadonlyMap<string, TaskView>,
-  todayWorkday: number,
   nameOf: (id: AccountId) => string,
+  viewer?: AccountId,
 ): Headline {
   if (views.length === 0) {
     return { title: 'No close tasks yet.', detail: 'Add tasks to the close project, or set up a sample close.' };
@@ -278,22 +293,26 @@ function headline(
       : { title: `${left} ${left === 1 ? 'task is' : 'tasks are'} still open.`, detail: 'None of them blocks another.' };
   }
   const next = viewById.get(path[path.indexOf(front.id) + 1] ?? '');
-  const late = front.workday !== null && front.workday < todayWorkday ? ` It was due on WD${front.workday}.` : '';
-  const waiting = next ? `${next.summary} waits on ${front.key}.` : `${front.summary} is the last step.`;
+  const after = path.length - path.indexOf(front.id) - 2;
+  const holds = next
+    ? ` Until it's signed off, ${next.summary} can't start${after > 0 ? `, nor ${after} more ${after === 1 ? 'task' : 'tasks'} after it` : ''}.`
+    : ' It is the last step of the close.';
 
   switch (front.state) {
     case 'awaiting-signoff': {
-      const by = front.prepared ? nameOf(front.prepared.accountId) : 'someone';
+      const mine = viewer !== undefined && front.prepared?.accountId === viewer;
+      const by = mine ? 'You' : front.prepared ? nameOf(front.prepared.accountId) : 'Someone';
+      const who = mine ? 'someone else has to' : 'anyone else can';
       return {
-        title: next ? `${next.summary} waits on a second person.` : `${front.summary} needs a second person.`,
-        detail: `${by} prepared ${front.key}, so anyone else can sign it off.${late}`,
+        title: `${front.summary} needs a second sign-off.`,
+        detail: `${by} prepared ${front.key}, so ${who} sign it off.${holds}`,
       };
     }
     case 'ready':
-      return { title: waiting, detail: `${front.key} hasn't been prepared yet.${late}` };
+      return { title: `${front.summary} hasn't been prepared.`, detail: `${front.key} is next on the critical path.${holds}` };
     case 'blocked':
-      return { title: waiting, detail: `${front.key} is blocked by ${front.openBlockers.join(', ')}.${late}` };
+      return { title: `${front.summary} is blocked.`, detail: `${front.key} waits on ${front.openBlockers.join(', ')}.${holds}` };
     default:
-      return { title: waiting, detail: '' };
+      return { title: `${front.summary} is next.`, detail: holds.trim() };
   }
 }

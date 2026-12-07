@@ -67,13 +67,13 @@ export function App() {
         if (kind === 'signOff') setLandKey(key);
         const did = kind === 'signOff' ? `Signed off ${r.task.key}.` : `${r.task.key} is marked prepared.`;
         const jira = r.jiraMoved ? ` Jira moved it to ${r.task.statusName}.` : '';
-        setNotice({ tone: 'ok', text: r.note ?? `${did}${jira}` });
+        setNotice({ tone: 'ok', text: r.note ?? `${did}${jira}`, key });
       } else {
         if (r.code === 'PREPARER_CANNOT_SIGN_OFF') setRefusedKey(key);
-        setNotice({ tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}` });
+        setNotice({ tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}`, key });
       }
     } catch (err) {
-      setNotice({ tone: 'info', text: `Couldn’t reach Cloture: ${errorText(err)} Nothing changed; try again.` });
+      setNotice({ tone: 'info', text: `Couldn’t reach Cloture: ${errorText(err)} Nothing changed; try again.`, key });
     } finally {
       setBusyKey(null);
       await refresh();

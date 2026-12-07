@@ -24,3 +24,6 @@ export const workdayName = (n: number) => (n < 0 ? `WD−${-n}` : `WD${n}`);
 
 /** Saturday or Sunday, for a calendar date (UTC day). */
 export const isWeekend = (iso: string) => [0, 6].includes(day(iso).getUTCDay());
+
+/** Keep "US–UK" or "AP-AR" on one line: a word joiner after a dash between two letters. */
+export const keepDashes = (text: string) => text.replace(/(\p{L})([-–])(\p{L})/gu, '$1$2⁠$3');

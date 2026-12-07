@@ -89,6 +89,30 @@
 }
 .sheetrow .actions {
   margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+/* The caption takes its own line unless there is real room beside the button. */
+.sheetrow .actions .why {
+  flex: 1 1 12rem;
+}
+.slot figcaption.awaiting {
+  color: var(--field-awaiting);
+}
+/* The result of an action, on the card that was acted on. */
+.sheetmsg {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--close-field-ink);
+  text-wrap: pretty;
+}
+.sheetmsg.ok {
+  color: var(--field-signed);
+}
+.sheetmsg.refused {
+  color: var(--field-refused);
 }
 
 @media (min-width: 64rem) {

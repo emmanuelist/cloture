@@ -1,8 +1,9 @@
 import { router } from '@forge/bridge';
 import type { CloseView, TaskView } from '../../../src/domain/close';
 import type { CloseProject } from '../../../src/domain/contract';
-import { clock, isWeekend, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
+import { clock, isWeekend, keepDashes, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
 import { ChainOf } from './ChainSheet';
+import { chainModel } from './chainModel';
 import { initialsOf, Seal } from './Seal';
 
 export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
@@ -10,6 +11,19 @@ export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
 export interface Notice {
   tone: 'ok' | 'refused' | 'info';
   text: string;
+  /** The task the notice is about: shown on that task's card when the sheet draws it. */
+  key?: string;
+}
+
+/** Open and past its due workday. */
+export const isOverdue = (t: TaskView, todayWorkday: number) =>
+  t.state !== 'signed-off' && t.workday !== null && t.workday < todayWorkday;
+
+function paceText({ behindWorkdays, overdue, open }: CloseView['pace']): string {
+  if (open === 0) return '';
+  const late = overdue > 0 ? ` · ${overdue} overdue` : '';
+  if (behindWorkdays > 0) return `Critical path ${behindWorkdays} ${behindWorkdays === 1 ? 'workday' : 'workdays'} behind${late}`;
+  return overdue > 0 ? `Critical path on time${late}` : 'On schedule';
 }
 
 interface Props {
@@ -61,6 +75,8 @@ export function Close(props: Props) {
   const waiting = close.tasks.filter((t) => t.state === 'awaiting-signoff' && t.prepared?.accountId !== props.viewer);
   const todayDay = close.days.find((d) => d.workday === close.todayWorkday);
   const weekend = isWeekend(close.today);
+  const pace = paceText(close.pace);
+  const noticeOnSheet = notice?.key !== undefined && chainModel(close, props.viewer, nameOf, props.refusedKey).shown.some((n) => n.t.key === notice.key);
 
   return (
     <>
@@ -89,10 +105,11 @@ export function Close(props: Props) {
                 {longDate(close.today)}
                 {weekend && todayDay && ` · weekend, ${workdayName(todayDay.workday)} is ${weekdayDate(todayDay.date)}`}
               </span>
+              {pace && <span className={`pace${close.pace.behindWorkdays > 0 ? ' behind' : ''}`}>{pace}</span>}
             </div>
           </div>
           <div className="headline">
-            <h1>{close.headline.title}</h1>
+            <h1>{keepDashes(close.headline.title)}</h1>
             <p className="sub">{close.headline.detail}</p>
           </div>
         </div>
@@ -127,7 +144,7 @@ export function Close(props: Props) {
 
       <main aria-busy={props.busyKey !== null}>
         <div className="notice-slot" aria-live="polite" aria-atomic="true">
-          {notice && <p className={`notice ${notice.tone}`}>{notice.text}</p>}
+          {notice && <p className={`notice ${notice.tone}${noticeOnSheet ? ' visually-hidden' : ''}`}>{notice.text}</p>}
         </div>
 
         <section className={`panel${waiting.length === 0 ? ' quiet' : ''}`} aria-labelledby="waiting-h">
@@ -194,6 +211,7 @@ export function Close(props: Props) {
                     <KeyLink k={t.key} />
                     <span className="title">{t.summary}</span>
                     {t.entity && <span className="e">{t.entity}</span>}
+                    {isOverdue(t, close.todayWorkday) && <span className="late">overdue</span>}
                   </th>
                   {close.days.map((d) => (
                     <td key={d.workday} className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}>
@@ -237,6 +255,7 @@ export function Close(props: Props) {
                       <KeyLink k={t.key} />
                       {t.entity && <span className="e">{t.entity}</span>}
                       {t.onCriticalPath && <span className="crittag">critical path</span>}
+                      {isOverdue(t, close.todayWorkday) && <span className="late">overdue</span>}
                       <span className="title">{t.summary}</span>
                     </div>
                     <SignOffCell task={t} {...props} nameOf={nameOf} />

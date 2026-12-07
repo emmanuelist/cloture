@@ -6,7 +6,7 @@
  */
 import { chainModel, type ChainNode } from './chainModel';
 import { FrontActions, KeyLink, nodeStatus, type Named } from './Close';
-import { shortDate, weekdayDate, workdayName } from './format';
+import { keepDashes, shortDate, weekdayDate, workdayName } from './format';
 import { initialsOf, Seal } from './Seal';
 import './chain-sheet.css';
 
@@ -49,7 +49,7 @@ function ChainSheet(props: Named) {
                 )}
                 <KeyLink k={t.key} className="fk" />
               </span>
-              <strong>{t.summary}</strong>
+              <strong>{keepDashes(t.summary)}</strong>
               <div className="stamps">
                 <figure className={`slot${t.prepared ? ' filled' : ''}`}>
                   {t.prepared ? (
@@ -72,7 +72,9 @@ function ChainSheet(props: Named) {
                       <span className="blank" aria-hidden="true" />
                     )}
                   </span>
-                  <figcaption>{t.signedOff ? `Signed off · ${signer}` : n.refused ? 'Refused · same person' : 'Signed off'}</figcaption>
+                  <figcaption className={!t.signedOff && !n.refused && t.state === 'awaiting-signoff' ? 'awaiting' : undefined}>
+                    {t.signedOff ? `Signed off · ${signer}` : n.refused ? 'Refused · same person' : t.state === 'awaiting-signoff' ? 'Awaiting sign‑off' : 'Signed off'}
+                  </figcaption>
                 </figure>
               </div>
               {t.refusals > 0 && t.signedOff && (
@@ -89,6 +91,12 @@ function ChainSheet(props: Named) {
                 </>
               )}
               {!n.isFront && t.state === 'blocked' && <span className="ns">Waits on {t.openBlockers.join(', ')}</span>}
+              {props.notice?.key === t.key && (
+                // A visual copy beside the action; screen readers hear the live region in <main>.
+                <p className={`sheetmsg ${props.notice.tone}`} aria-hidden="true">
+                  {props.notice.text.replace(`${t.key}: `, '')}
+                </p>
+              )}
             </li>
           );
         })}

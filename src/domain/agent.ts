@@ -39,6 +39,8 @@ export interface AgentClose {
   periodEnd: IsoDate;
   today: { date: IsoDate; workday: string };
   headline: string;
+  /** Workdays the first open task on the critical path is past its due workday (0 = on time). */
+  criticalPathBehindWorkdays: number;
   /** The task the close is waiting on now, and what has to happen to it. */
   next: { key: string; summary: string; needs: string } | null;
   criticalPath: string[];
@@ -99,6 +101,7 @@ export function summarizeForAgent(input: {
     periodEnd: close.periodEnd,
     today: { date: close.today, workday: `${wd(close.todayWorkday)} (counts as ${dateOfWorkday(close.todayWorkday, close.periodEnd)})` },
     headline: [close.headline.title, close.headline.detail].filter(Boolean).join(' '),
+    criticalPathBehindWorkdays: close.pace.behindWorkdays,
     next,
     criticalPath: close.criticalPath.map((id) => byId.get(id)?.key ?? id),
     counts: {
