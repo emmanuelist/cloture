@@ -91,7 +91,11 @@ export function decideSignOff({ record, actor, openDependencies }: SignOffInput)
   if (openDependencies.length > 0) {
     return refuse({
       code: 'DEPENDENCIES_OPEN',
-      message: `Sign off ${openDependencies.join(', ')} first: this task depends on them.`,
+      // Said to whoever asked, who may own a blocker: name the blockers, never tell the asker to sign them off.
+      message:
+        openDependencies.length === 1
+          ? `${openDependencies[0]} has to be signed off first, by someone other than its preparer: this task waits on it.`
+          : `${openDependencies.join(' and ')} have to be signed off first, each by someone other than its preparer: this task waits on them.`,
       openDependencies: [...openDependencies],
     });
   }

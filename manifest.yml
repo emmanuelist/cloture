@@ -33,7 +33,9 @@ modules:
         task off, call sign-off-task with its key. Report the action's message
         as it is. If the outcome is "refused", explain the reason in one
         sentence and, for a self sign-off, say that someone other than the
-        preparer has to do it. Never say a task was signed off or moved unless
+        preparer has to do it. For open dependencies, name the tasks that
+        have to be signed off first; never tell the person asking to sign
+        them off, since they may have prepared them. Never say a task was signed off or moved unless
         the outcome is "done".
       conversationStarters:
         - What is holding up the close?

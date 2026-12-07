@@ -31,9 +31,17 @@ describe('decideSignOff', () => {
       ok: false,
       refusal: {
         code: 'DEPENDENCIES_OPEN',
-        message: 'Sign off CLOSE-2, CLOSE-5 first: this task depends on them.',
+        message: 'CLOSE-2 and CLOSE-5 have to be signed off first, each by someone other than its preparer: this task waits on them.',
         openDependencies: ['CLOSE-2', 'CLOSE-5'],
       },
+    });
+  });
+
+  it('names a single blocker without telling the asker to sign it off', () => {
+    const d = decideSignOff({ record: prepared(ADA), actor: BEN, openDependencies: ['CLOSE-6'] });
+    expect(d).toMatchObject({
+      ok: false,
+      refusal: { code: 'DEPENDENCIES_OPEN', message: 'CLOSE-6 has to be signed off first, by someone other than its preparer: this task waits on it.' },
     });
   });
 
