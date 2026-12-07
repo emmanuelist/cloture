@@ -133,3 +133,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:** Retakes need a fresh close project. Tasks get assigned in Jira before recording. C-10 and C-11 must be verified or cut before narration is generated. No claim about native Jira workflow conditions (unverified).
 **Evidence:** reviewer reports in session, 2026-12-07; docs/VIDEO.md, docs/RUNOFSHOW.md.
 
+## D-020 · Both recording tracks scripted; no voice credit on the end card · 2026-12-07 · accepted
+**Context:** D-019 had the user screen-record the second account's Rovo chat. The user offered to sign the second account into a browser profile once, by hand. The narration uses an ElevenLabs stock voice on the free plan.
+**Decision:** The second account gets its own persistent Chrome profile in internal/film/profiles/ (gitignored), signed in by the user; Claude never handles its credentials. Both tracks are captured by script at the same resolution, frame rate and machine clock. No ElevenLabs credit on the end card (user's choice).
+**Alternatives:** The user records Track B; credit the voice.
+**Consequences:** Supersedes the Track B part of D-019. If the profile's session expires before recording, the user signs in again.
+**Evidence:** user's message in session, 2026-12-07.
+

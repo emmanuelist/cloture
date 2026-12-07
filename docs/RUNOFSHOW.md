@@ -8,8 +8,8 @@ shot list for **one recording session, run in order, captured on two tracks at o
 - **Track A (preparer):** Cloture's page and the Jira board, captured by script at 1440×900 CSS px,
   2× pixel density, 60 fps, from a saved login session (the script never handles a password). Cursor
   path recorded as data and drawn in the composition.
-- **Track B (reviewer):** the second account's Rovo chat, screen-recorded by the user on Retina,
-  60 fps, high bitrate, same window size and Jira theme.
+- **Track B (reviewer):** the second account's Rovo chat, captured by script the same way from its own
+  saved browser profile, signed in once by the user (D-020).
 
 Both tracks show the wall clock; a continuity sheet lists every on-screen time and number. The film
 (`docs/VIDEO.md`) is cut from these two tracks only.
