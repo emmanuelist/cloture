@@ -3,7 +3,7 @@
 ### Month-end close in Jira, where nobody signs off their own work.
 
 [![CI](https://github.com/emmanuelist/cloture/actions/workflows/ci.yml/badge.svg)](https://github.com/emmanuelist/cloture/actions/workflows/ci.yml)
-· 100 unit tests · Forge (`nodejs24.x`) · Custom UI (React 19) · Rovo agent
+· 100 unit tests · MIT · Forge (`nodejs24.x`) · Custom UI (React 19) · Rovo agent
 
 **Install:** _install link added at submission_ · **Demo video:** _added at submission_ · **Setup:** [below](#try-it-on-your-own-jira-site)
 

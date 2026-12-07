@@ -111,3 +111,11 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** Chosen by the user. Built F2 (an action's result and Undo shown on the acted row and card, after the re-read), F5 (after a refusal the preparer's card leads with "Open KEY in Jira" and "Ask someone else to sign it off"; "Try to sign off again" becomes a link), F6 ("Waits on" everywhere), F8 (the confirm dialog links to the work item and names what the sign-off lets start), F9 (Undo shows its end time and lasts until 10 s before the server's 2-minute window), F12 (the chain explains "critical path"; the projected-finish line says which task was due when), F15 (a prepare notice has an ink dot, not green), F29 (plain dialog border) and F16 (projected finish, from 40rem up: on phones the hero has no room above the front task's action).
 **Not built (recorded, not cut silently):** F7 legend glyphs, F10 confirm before preparing someone else's task, F11 blocker keys linking to rows, F13 type-scale consolidation, F14 overdue highlight, and the P3s. F14 and F27 (filters at scale) stay a stated limit.
 **Evidence:** E-018.
+
+## D-017 · Demo names stay in public media; MIT licence · 2026-12-07 · accepted
+**Context:** The cover image, video and evidence screenshots show the demo accounts: the preparer's initials and the second account's display name. The repo had no licence.
+**Decision:** Keep the names as they are in public media (user's choice). License the code MIT.
+**Alternatives:** Rename the second account before recording; keep the repo unlicensed.
+**Consequences:** Screenshots no longer need to stay in internal/ only because of these two names; the user's email still never appears. LICENSE added; package.json says MIT.
+**Evidence:** user's answer in session, 2026-12-07.
+
