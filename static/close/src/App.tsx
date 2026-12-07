@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { ActionResult, CloseResult, SaveResult, SeedResult } from '../../../src/domain/contract';
 import { call } from './api';
 import { Close, RULE, type Notice } from './Close';
@@ -30,7 +30,33 @@ export function App() {
     void refresh();
   }, [refresh]);
 
+  // Sign-offs also happen outside this page (Rovo, plain Jira, a colleague), so re-read the close
+  // quietly when the page comes back into view and every 10 s while it is visible. A failed quiet
+  // read keeps the last good close on screen instead of replacing it with an error.
+  const acting = useRef(false);
+  useEffect(() => {
+    const quiet = async () => {
+      if (acting.current || document.visibilityState !== 'visible') return;
+      try {
+        const result = await call<CloseResult>('getClose');
+        if (!acting.current) setLoad({ state: 'loaded', result, readAt: new Date() });
+      } catch {
+        // keep what is on screen; the next tick tries again
+      }
+    };
+    const onVisible = () => void quiet();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    const timer = window.setInterval(onVisible, 10_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+      window.clearInterval(timer);
+    };
+  }, []);
+
   async function act(kind: 'prepare' | 'signOff', key: string) {
+    acting.current = true;
     setBusyKey(key);
     setNotice(null);
     setLandKey(null);
@@ -51,6 +77,7 @@ export function App() {
     } finally {
       setBusyKey(null);
       await refresh();
+      acting.current = false;
     }
   }
 
