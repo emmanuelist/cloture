@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildClose, type CloseTask, type LedgerEntry } from './close';
+import { buildClose, headlineName, type CloseTask, type LedgerEntry } from './close';
 
 const END = '2026-11-30';
 const TODAY = '2026-12-03'; // WD3
@@ -164,5 +164,14 @@ describe('buildClose', () => {
     const v = build([task('1', 'Late review', '2026-12-10')], { '1': { refusals: 2 } });
     expect(v.days.at(-1)?.workday).toBe(8);
     expect(v.counts.refusals).toBe(2);
+  });
+
+  it('keeps the headline short when a task name is long', () => {
+    const long = 'Intercompany reconciliation between the UK holding company and the German, French and Dutch subsidiaries';
+    expect(headlineName('Bank reconciliation')).toBe('Bank reconciliation');
+    expect(headlineName(long)).toBe('Intercompany reconciliation between the UK…');
+    const v = build([task('1', long, '2026-12-02'), task('2', 'Reporting pack', '2026-12-04', ['1'])]);
+    expect(v.headline.title).toBe("Intercompany reconciliation between the UK… hasn't been prepared.");
+    expect(v.tasks[0]?.summary).toBe(long);
   });
 });

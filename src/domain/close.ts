@@ -273,6 +273,14 @@ function pace(views: readonly TaskView[], front: TaskView | undefined, todayWork
   };
 }
 
+/** A task's name short enough for a headline: cut at a word before 48 characters when it runs past 56. */
+export function headlineName(summary: string): string {
+  if (summary.length <= 56) return summary;
+  const cut = summary.slice(0, 48);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > 24 ? cut.slice(0, at) : cut).replace(/[\s,;:–-]+$/, '')}…`;
+}
+
 /** Names the task holding the close up, in its own words, and what it holds up. */
 function headline(
   views: readonly TaskView[],
@@ -295,7 +303,7 @@ function headline(
   const next = viewById.get(path[path.indexOf(front.id) + 1] ?? '');
   const after = path.length - path.indexOf(front.id) - 2;
   const holds = next
-    ? ` Until it's signed off, ${next.summary} can't start${after > 0 ? `, nor ${after} more ${after === 1 ? 'task' : 'tasks'} after it` : ''}.`
+    ? ` Until it's signed off, ${headlineName(next.summary)} can't start${after > 0 ? `, nor ${after} more ${after === 1 ? 'task' : 'tasks'} after it` : ''}.`
     : ' It is the last step of the close.';
 
   switch (front.state) {
@@ -304,15 +312,15 @@ function headline(
       const by = mine ? 'You' : front.prepared ? nameOf(front.prepared.accountId) : 'Someone';
       const who = mine ? 'someone else has to' : 'anyone else can';
       return {
-        title: `${front.summary} needs a second sign-off.`,
+        title: `${headlineName(front.summary)} needs a second sign-off.`,
         detail: `${by} prepared ${front.key}, so ${who} sign it off.${holds}`,
       };
     }
     case 'ready':
-      return { title: `${front.summary} hasn't been prepared.`, detail: `${front.key} is next on the critical path.${holds}` };
+      return { title: `${headlineName(front.summary)} hasn't been prepared.`, detail: `${front.key} is next on the critical path.${holds}` };
     case 'blocked':
-      return { title: `${front.summary} is blocked.`, detail: `${front.key} waits on ${front.openBlockers.join(', ')}.${holds}` };
+      return { title: `${headlineName(front.summary)} is blocked.`, detail: `${front.key} waits on ${front.openBlockers.join(', ')}.${holds}` };
     default:
-      return { title: `${front.summary} is next.`, detail: holds.trim() };
+      return { title: `${headlineName(front.summary)} is next.`, detail: holds.trim() };
   }
 }

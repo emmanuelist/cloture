@@ -81,12 +81,12 @@ code {
   transform: translateY(1px);
 }
 .btn.primary {
-  background: var(--close-field);
-  color: var(--close-field-ink);
-  border-color: var(--close-field);
+  background: var(--btn-primary);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary);
 }
 .btn.primary:hover {
-  background: color-mix(in oklab, var(--close-field) 86%, black);
+  background: color-mix(in oklab, var(--btn-primary) 86%, black);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -879,6 +879,10 @@ main {
     gap: 0.5rem;
     padding-right: 3rem;
     border-right: 1px solid var(--close-field-rule);
+  }
+  /* Loading has no headline beside the workday block, so no divider. */
+  .loading .wd {
+    border-right: 0;
   }
   .chain {
     margin-top: 1.75rem;
