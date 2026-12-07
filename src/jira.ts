@@ -77,7 +77,7 @@ export interface Transition {
 }
 
 /** Fields Cloture reads for every close task. */
-const TASK_FIELDS = ['summary', 'duedate', 'status', 'labels', 'issuelinks', 'project'];
+const TASK_FIELDS = ['summary', 'duedate', 'status', 'labels', 'issuelinks', 'project', 'assignee'];
 
 interface RawIssue {
   id: string;
@@ -88,6 +88,7 @@ interface RawIssue {
     status?: { id: string; name: string; statusCategory?: { key: string } };
     labels?: string[];
     project?: { key: string };
+    assignee?: { accountId: string; displayName?: string } | null;
     issuelinks?: Array<{
       type?: { name?: string; inward?: string; outward?: string };
       inwardIssue?: { id: string; key?: string };
@@ -98,6 +99,8 @@ interface RawIssue {
 
 export interface JiraTask extends CloseTask {
   projectKey: string;
+  /** The Jira assignee's display name: the task's owner. Null when unassigned. */
+  assignee: string | null;
 }
 
 const ENTITY_LABEL = /^entity-([A-Za-z0-9]{1,8})$/;
@@ -112,6 +115,7 @@ export function toTask(raw: RawIssue): JiraTask {
     id: raw.id,
     key: raw.key,
     projectKey: f.project?.key ?? '',
+    assignee: f.assignee?.displayName ?? null,
     summary: f.summary ?? raw.key,
     dueDate: f.duedate && isIsoDate(f.duedate) ? f.duedate : null,
     statusName: f.status?.name ?? '',

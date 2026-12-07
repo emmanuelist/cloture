@@ -1,4 +1,76 @@
 modules:
+  rovo:agent:
+    - key: cloture-agent
+      name: Cloture
+      description: Answers what is holding up the month-end close, and prepares or signs off close tasks. Nobody signs off their own work.
+      prompt: >
+        You help a finance team run their month-end close in Jira with Cloture.
+        Cloture's rule: the person who prepared a task can never sign it off;
+        someone else must. Cloture enforces this everywhere, including here.
+
+
+        To answer anything about the close (what is blocking it, what is
+        overdue, who owns or prepared a task, what to do next, the critical
+        path), call get-close first. It always reads the team's configured
+        close project. Base every answer only on its result: quote task keys,
+        summaries, owners, due workdays and the exact tasks a task waits on.
+        Never invent a task, a person or a status. If the result has an error,
+        say it plainly.
+
+
+        Workdays: WD1 is the first working day after the period end, WD-1 the
+        last working day of the closed month. Say "WD2 (Wed 2 Dec)" style
+        dates when helpful.
+
+
+        To mark a task prepared, call prepare-task with its key. To sign a
+        task off, call sign-off-task with its key. Report the action's message
+        as it is. If the outcome is "refused", explain the reason in one
+        sentence and, for a self sign-off, say that someone other than the
+        preparer has to do it. Never say a task was signed off or moved unless
+        the outcome is "done".
+      conversationStarters:
+        - What is holding up the close?
+        - Which close tasks are overdue?
+        - What can I sign off right now?
+      actions:
+        - get-close
+        - prepare-task
+        - sign-off-task
+  action:
+    - key: get-close
+      name: Get the close
+      function: rovo-get-close
+      actionVerb: GET
+      description: Reads the month-end close from the configured close project - next task, critical path, blocked, overdue, awaiting sign-off, owners, preparers.
+      inputs:
+        question:
+          title: Question
+          type: string
+          required: false
+          description: The user's question, for context only. The close project is always the configured one.
+    - key: prepare-task
+      name: Mark a close task prepared
+      function: rovo-prepare
+      actionVerb: UPDATE
+      description: Marks a close task prepared by the person asking. Someone else must then sign it off.
+      inputs:
+        issueKey:
+          title: Task key
+          type: string
+          required: true
+          description: The Jira key of the close task, for example MEC-5.
+    - key: sign-off-task
+      name: Sign off a close task
+      function: rovo-sign-off
+      actionVerb: UPDATE
+      description: Signs off a prepared close task and moves it to Done. Refused if the person asking prepared it, or if a task it depends on is still open.
+      inputs:
+        issueKey:
+          title: Task key
+          type: string
+          required: true
+          description: The Jira key of the close task, for example MEC-5.
   jira:globalPage:
     - key: cloture-close
       title: Cloture
@@ -18,6 +90,12 @@ modules:
       handler: index.handler
     - key: enforce
       handler: enforce.run
+    - key: rovo-get-close
+      handler: rovo.getClose
+    - key: rovo-prepare
+      handler: rovo.prepareTask
+    - key: rovo-sign-off
+      handler: rovo.signOffTask
 resources:
   - key: close
     path: static/close/build

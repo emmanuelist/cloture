@@ -12,6 +12,7 @@ const task = (id: string, over: Partial<JiraTask> = {}): JiraTask => ({
   id,
   key: `CLOSE-${id}`,
   projectKey: 'CLOSE',
+  assignee: null,
   summary: `Task ${id}`,
   dueDate: '2026-12-02',
   statusName: 'To Do',
