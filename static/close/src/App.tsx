@@ -32,12 +32,14 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [notice]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<CloseResult | null> => {
     try {
       const result = await call<CloseResult>('getClose');
       setLoad({ state: 'loaded', result, readAt: new Date() });
+      return result;
     } catch (err) {
       setLoad({ state: 'error', message: errorText(err) });
+      return null;
     }
   }, []);
 
@@ -98,7 +100,30 @@ export function App() {
         setNotice({ tone: r.code === 'PREPARER_CANNOT_SIGN_OFF' ? 'refused' : 'info', text: `${key}: ${r.message}`, key });
       }
     } catch (err) {
-      setNotice({ tone: 'info', text: `Couldn’t reach Cloture: ${errorText(err)} Nothing changed; try again.`, key });
+      // The call failed on the way back, so the write may or may not have landed: claim nothing until
+      // the close is read again, then say what that read shows (F1, rule 4).
+      errorText(err);
+      setNotice({ tone: 'info', text: `${key}: Cloture didn’t confirm. Checking Jira and the ledger…`, key });
+      const after = await refresh();
+      const t = after?.state === 'ready' ? after.close.tasks.find((x) => x.key === key) : undefined;
+      const landed =
+        t === undefined
+          ? null
+          : kind === 'signOff'
+            ? t.signedOff !== null
+            : kind === 'prepare'
+              ? t.prepared !== null
+              : t.prepared === null;
+      const done = kind === 'signOff' ? 'is signed off' : kind === 'prepare' ? 'is marked prepared' : 'is no longer marked prepared';
+      const not = kind === 'signOff' ? 'is not signed off' : kind === 'prepare' ? 'is not marked prepared' : 'is still marked prepared';
+      setNotice(
+        landed === null
+          ? { tone: 'info', text: `${key}: Cloture couldn’t read the close to check. Reload the page to see where it stands.`, key }
+          : landed
+            ? { tone: 'ok', text: `${key} ${done}.`, key }
+            : { tone: 'info', text: `${key} ${not}: nothing was recorded. Try again.`, key },
+      );
+      if (landed && kind === 'signOff') setLandKey(key);
     } finally {
       setBusyKey(null);
       await refresh();

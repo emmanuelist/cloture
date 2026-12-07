@@ -568,7 +568,7 @@ function SignOffCell({
       ) : refused ? (
         <Seal
           state="refused"
-          initials={initialsOf(preparer)}
+          initials={initialsOf(t.prepared ? nameOf(t.prepared.accountId) : "")}
           label={`Refused: ${mine ? "you" : preparer} prepared this task and tried to sign it off`}
         />
       ) : t.state === "awaiting-signoff" ? (
