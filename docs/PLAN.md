@@ -45,7 +45,8 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
   - E-015 (dark + light) and E-014 (no-Rovo site). Error, no-setup and all-signed-off reviewed in code only.
 - [x] Motion pass (`emil` improve-animations; review-animations isn't installed): the sign-off stamp lands, the chain clears, reduced motion honoured — done when reviewed with findings fixed
   - 2026-12-07: audit found 6 (1 high: a sign-off made elsewhere appeared without its stamp). All fixed in v3.42.0: stamp lands on outside sign-offs, the just-signed card stays open for its landing on phones, reduced motion fades the seal instead of dropping it, dialog and action results enter (200/180 ms, `--ease-out`), easing token. Computed styles checked live with and without reduced motion. Live: the second account signed off MEC-2 through Rovo; the preparer's open page showed the stamp land on MEC-2 without a reload, then cleared it (E-019).
-- [ ] First screen against the best reference in `internal/design/bar/` with logos masked; `ui-audit.mjs` shows no FAIL lines — done when recorded in E-015
+- [x] First screen against the best reference in `internal/design/bar/` with logos masked — E-020: ranked first, 3/3 (barely). `ui-audit.mjs` can't pass the Jira login; it runs on the public pages in M4
+- [ ] The judge's three first-screen fixes (thesis line weight, workday header, phone path and action) — fold into the polish pass
 - [ ] `impeccable polish` final pass — done when its findings are fixed and the gate is green
 
 ### M4 · Proof surface
