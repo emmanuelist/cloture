@@ -56,7 +56,7 @@ function ChainSheet(props: Named) {
             >
               {past && (
                 <span className="pastline">
-                  <KeyLink k={t.key} className="fk" /> <b>signed off by {signer || 'someone'}</b> · {keepDashes(t.summary)}
+                  <KeyLink k={t.key} className="fk" /> <b>signed off by {signer || 'someone'}</b><span className="visually-hidden"> · {keepDashes(t.summary)}</span>
                 </span>
               )}
               <span className="nwd">

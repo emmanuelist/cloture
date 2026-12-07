@@ -46,8 +46,8 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] Motion pass (`emil` improve-animations; review-animations isn't installed): the sign-off stamp lands, the chain clears, reduced motion honoured — done when reviewed with findings fixed
   - 2026-12-07: audit found 6 (1 high: a sign-off made elsewhere appeared without its stamp). All fixed in v3.42.0: stamp lands on outside sign-offs, the just-signed card stays open for its landing on phones, reduced motion fades the seal instead of dropping it, dialog and action results enter (200/180 ms, `--ease-out`), easing token. Computed styles checked live with and without reduced motion. Live: the second account signed off MEC-2 through Rovo; the preparer's open page showed the stamp land on MEC-2 without a reload, then cleared it (E-019).
 - [x] First screen against the best reference in `internal/design/bar/` with logos masked — E-020: ranked first, 3/3 (barely). `ui-audit.mjs` can't pass the Jira login; it runs on the public pages in M4
-- [ ] The judge's three first-screen fixes (thesis line weight, workday header, phone path and action) — fold into the polish pass
-- [ ] `impeccable polish` final pass — done when its findings are fixed and the gate is green
+- [x] The judge's three first-screen fixes (thesis line weight, workday header, phone path and action) — v3.43.0, E-021
+- [x] `impeccable polish` final pass — done when its findings are fixed and the gate is green — v3.43.0, E-021. Kept by choice: the preparer's front card leads with "Open MEC-8 in Jira", since the preparer can't sign it off; the downstream count is in the headline ("nor 3 more tasks after it")
 
 ### M4 · Proof surface
 - [ ] (placeholder)

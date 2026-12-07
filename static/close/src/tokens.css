@@ -48,7 +48,7 @@
   /* The same states on the petrol field */
   --field-signed: #86e3b4;
   --field-awaiting: #f5c25a;
-  --field-refused: #ff9f8a;
+  --field-refused: #ffab99; /* 5.1:1 on the light field */
   --field-blocked: #8fb0bb;
 }
 

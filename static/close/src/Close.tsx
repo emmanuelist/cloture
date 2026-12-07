@@ -214,7 +214,9 @@ export function Close(props: Props) {
                   ? `Workday ${workdayName(close.todayWorkday)}`
                   : close.todayWorkday > lastWorkday
                     ? `Workday ${close.todayWorkday} · planned to end on ${workdayName(lastWorkday)}`
-                    : `Workday ${close.todayWorkday} of ${lastWorkday}`}
+                    : close.pace.behindWorkdays > 0
+                      ? `Workday ${close.todayWorkday} of ${lastWorkday} planned`
+                      : `Workday ${close.todayWorkday} of ${lastWorkday}`}
               </span>
               <span className="date">
                 {longDate(close.today)}
