@@ -3,7 +3,7 @@ _Last verified: 2026-12-07 13:05 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
 **Milestone:** M2 · Core claim — all items done, awaiting confirmation · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** user confirms M2; then M3 (UI pass) per docs/PLAN.md. Reset the dev site's sample close before any recording (test runs left MEC-1, MEC-2, MEC-10 prepared).
+**Next action:** user confirms M2; then M3 (UI pass) per docs/PLAN.md. Reset the dev site's sample close before any recording (test runs left MEC-10 prepared and MEC-1, MEC-2 signed off by the second account).
 **Blocked on:** nothing.
 
 ## Works (verified this session)
