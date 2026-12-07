@@ -9,6 +9,13 @@ import type { TaskView } from '../../../src/domain/close';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'loaded'; result: CloseResult; readAt: Date };
 
+/** The first task signed off between two reads of the close, if any. */
+function newlySigned(before: CloseResult | null, after: CloseResult): string | null {
+  if (before?.state !== 'ready' || after.state !== 'ready') return null;
+  const was = new Map(before.close.tasks.map((t) => [t.id, t.signedOff !== null]));
+  return after.close.tasks.find((t) => t.signedOff !== null && was.get(t.id) === false)?.key ?? null;
+}
+
 /** A sentence for the page; technical bridge text goes to the console instead (F13). */
 const errorText = (err: unknown): string => {
   const raw = err instanceof Error ? err.message : '';
@@ -58,13 +65,28 @@ export function App() {
   // quietly when the page comes back into view and every 10 s while it is visible. A failed quiet
   // read keeps the last good close on screen instead of replacing it with an error.
   const acting = useRef(false);
+  const lastResult = useRef<CloseResult | null>(null);
+  useEffect(() => {
+    if (load.state === 'loaded') lastResult.current = load.result;
+  }, [load]);
+  // The stamp plays once; then the signed card may fold on a phone.
+  useEffect(() => {
+    if (!landKey) return;
+    const t = window.setTimeout(() => setLandKey(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [landKey]);
   const [quietFails, setQuietFails] = useState(0);
   useEffect(() => {
     const quiet = async () => {
       if (acting.current || document.visibilityState !== 'visible') return;
       try {
         const result = await call<CloseResult>('getClose');
-        if (!acting.current) setLoad({ state: 'loaded', result, readAt: new Date() });
+        if (!acting.current) {
+          // A sign-off made elsewhere (Rovo, a colleague) lands its stamp here too, so the chain is seen to clear.
+          const landed = newlySigned(lastResult.current, result);
+          setLoad({ state: 'loaded', result, readAt: new Date() });
+          if (landed) setLandKey(landed);
+        }
         setQuietFails(0);
       } catch {
         // Keep what is on screen and say so after two misses; the next tick tries again.
@@ -89,11 +111,12 @@ export function App() {
     setLandKey(null);
     // The result is shown after the close is read again, so the message and the row it sits on agree.
     let next: Notice | null = null;
+    let land: string | null = null;
     try {
       const r = await call<ActionResult>(kind, { issueKey: key });
       if (r.ok) {
         setRefusedKey(null);
-        if (kind === 'signOff') setLandKey(key);
+        if (kind === 'signOff') land = key;
         const did =
           kind === 'signOff'
             ? `Signed off ${r.task.key}.`
@@ -132,11 +155,12 @@ export function App() {
           : landed
             ? { tone: kind === 'signOff' ? 'ok' : 'prepared', text: `${key} ${done}.`, key }
             : { tone: 'info', text: `${key} ${not}: nothing was recorded. Try again.`, key };
-      if (landed && kind === 'signOff') setLandKey(key);
+      if (landed && kind === 'signOff') land = key;
     } finally {
       await refresh();
       setBusyKey(null);
       setNotice(next);
+      if (land) setLandKey(land);
       acting.current = false;
     }
   }

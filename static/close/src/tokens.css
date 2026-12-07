@@ -8,6 +8,8 @@
  * page should simply look like Jira (focus ring, plain surfaces in dark mode).
  */
 :root {
+  /* Motion: one strong ease-out for everything that enters (Emil Kowalski's UI curve). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 
   /* Type: bundled from Fontsource (OFL-1.1), never a CDN (Forge CSP). */

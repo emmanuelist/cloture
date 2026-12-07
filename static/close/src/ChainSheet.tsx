@@ -46,13 +46,15 @@ function ChainSheet(props: Named) {
         {shown.map((n, i) => {
           const { t } = n;
           const signer = t.signedOff ? nameOf(t.signedOff.accountId) : '';
+          // A task whose stamp is landing stays open until it has landed, then folds (phones).
+          const past = n.past && props.landKey !== t.key;
           return (
             <li
               key={t.id}
-              className={`sheetrow ${n.tone}${n.isFront ? ' front' : ''}${n.past ? ' past' : ''}${shown[i - 1]?.t.signedOff ? ' from-signed' : ''}`}
+              className={`sheetrow ${n.tone}${n.isFront ? ' front' : ''}${past ? ' past' : ''}${shown[i - 1]?.t.signedOff ? ' from-signed' : ''}`}
               aria-current={n.isFront ? 'step' : undefined}
             >
-              {n.past && (
+              {past && (
                 <span className="pastline">
                   <KeyLink k={t.key} className="fk" /> <b>signed off by {signer || 'someone'}</b> · {keepDashes(t.summary)}
                 </span>

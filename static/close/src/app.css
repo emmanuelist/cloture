@@ -70,9 +70,9 @@ code {
   color: var(--page-ink);
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    border-color 120ms ease-out,
-    transform 120ms ease-out;
+    background-color 120ms var(--ease-out),
+    border-color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 .btn:hover {
   border-color: var(--page-ink);
@@ -534,7 +534,19 @@ code {
 .so .seal .rt {
   display: none;
 }
+/* Reduced motion keeps the feedback, without the movement: the seal fades in. */
+@media (prefers-reduced-motion: reduce) {
+  .land .seal {
+    animation: seal-fade 200ms ease-out both;
+  }
+  @keyframes seal-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  /* The one moment allowed a little overshoot: a stamp pressed onto the sheet. */
   .land .seal {
     animation: stamp 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
   }
@@ -1207,5 +1219,75 @@ dialog.confirm .unblocks {
     color: var(--close-field-muted);
     max-width: 28rem;
     text-wrap: pretty;
+  }
+}
+
+/* ---- Motion: the confirm dialog and action results enter; nothing moves under reduced motion ---- */
+dialog.confirm::backdrop {
+  transition:
+    opacity 200ms var(--ease-out),
+    overlay 200ms var(--ease-out) allow-discrete,
+    display 200ms var(--ease-out) allow-discrete;
+}
+dialog.confirm {
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+dialog.confirm:not([open]),
+dialog.confirm:not([open])::backdrop {
+  opacity: 0;
+}
+dialog.confirm:not([open]) {
+  transform: scale(0.97);
+}
+@starting-style {
+  dialog.confirm[open],
+  dialog.confirm[open]::backdrop {
+    opacity: 0;
+  }
+  dialog.confirm[open] {
+    transform: scale(0.97);
+  }
+}
+.rowmsg,
+.sheetmsg,
+.notice {
+  transition:
+    opacity 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
+@starting-style {
+  .rowmsg,
+  .sheetmsg,
+  .notice {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.confirm {
+    transition-property: opacity, overlay, display;
+  }
+  dialog.confirm:not([open]) {
+    transform: none;
+  }
+  @starting-style {
+    dialog.confirm[open] {
+      transform: none;
+    }
+  }
+  .rowmsg,
+  .sheetmsg,
+  .notice {
+    transition: opacity 180ms var(--ease-out);
+  }
+  @starting-style {
+    .rowmsg,
+    .sheetmsg,
+    .notice {
+      translate: none;
+    }
   }
 }
