@@ -126,3 +126,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:** The install link pins a deployment time: regenerate it after the final deploy. Re-check the policy if storage changes.
 **Evidence:** forge-apps-legal 5c462f7; developer console Distribution page read back 2026-12-07.
 
+## D-019 · The film: "Two Hands", one recording session on two tracks, ElevenLabs narration · 2026-12-07 · accepted
+**Context:** Two independent reviews of the first video plan (a film director: 5/10, "a screen recording with subtitles"; a cold judge: Impact 1/3, the agent too thin, one scripted path suspected). They disagreed on recording: one live take vs composed captures.
+**Decision:** Concept "Two Hands": chapters are workdays, a seal is the transition, graphics only outside the browser frame, the plain-Jira move-back staged as the uncut centrepiece with a real stopwatch and Jira's History tab. The agent gets three beats (refuses the preparer, answers what a sign-off unblocks, refuses while a blocker is open). Recording: one session in order, two tracks at once (script capture of the preparer's page and board; the user screen-records the second account's Rovo), shared wall clock, split screen for cross-surface beats. Narration from an ElevenLabs voice chosen by Claude; the user supplies the key as an env var. (User's choices.)
+**Alternatives:** One live take recorded by the user; separate shots composed; the user's own voice; captions only.
+**Consequences:** Retakes need a fresh close project. Tasks get assigned in Jira before recording. C-10 and C-11 must be verified or cut before narration is generated. No claim about native Jira workflow conditions (unverified).
+**Evidence:** reviewer reports in session, 2026-12-07; docs/VIDEO.md, docs/RUNOFSHOW.md.
+

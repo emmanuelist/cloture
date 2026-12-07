@@ -1,30 +1,50 @@
-# Cloture: the video cut
+# Cloture: the film, "Two Hands"
 
-Target **3:30**, hard limit 5:00 (rules §4). Public YouTube, no copyrighted music. Built from real
-captures of the shots in `docs/RUNOFSHOW.md`; titles and captions on screen so it works muted.
-Every narrated or captioned sentence below has a claims row in `docs/EVIDENCE.md` (C-n).
+Target **3:35**, hard limit 5:00 (rules §4). Public YouTube, no copyrighted music. Composed in code
+(Remotion) from real captures of one recording session (`docs/RUNOFSHOW.md`, D-019). Captioned so it
+works muted. Every narrated or captioned factual sentence has a claims row (C-n) in `docs/EVIDENCE.md`.
 
-| Time | Picture | Caption / narration |
-|---|---|---|
-| 0:00–0:10 | Shot 1, the cold page | **Month-end close in Jira, where nobody signs off their own work.** (C-1) |
-| 0:10–0:35 | Shot 1, slow push on the headline and the chain | A close is dozens of tasks across the first workdays of the month. Each is done by one person and checked by another. In Jira, that second check is only a habit: whoever did the work can move it to Done. (C-8) |
-| 0:35–0:55 | Shot 2 | The preparer marks the bank reconciliation prepared. Cloture records who, and when. (C-7) |
-| 0:55–1:25 | Shot 3, slowed caption | **Same person, trying to sign it off: refused.** (C-2) |
-| 1:25–2:00 | Shot 4, uncut wait | In plain Jira too: moved to Done without a sign-off, it is moved back, with a comment saying why. (C-4) |
-| 2:00–2:45 | Shots 5–6 | Someone else asks Cloture's Rovo agent what is holding up the close, and signs it off from the chat. (C-3, C-2) |
-| 2:45–3:10 | Shot 7 | The preparer's page updates on its own: signed off by someone else, and the chain moves on. (C-9) |
-| 3:10–3:30 | Shot 9, then end card | **Nobody signs off their own work.** Install link · repo. Limits: the plain-Jira rule acts after the move, within seconds; no Marketplace listing. (C-1, C-4) |
+## Concept
+A workpaper getting its two signatures. Each chapter is a workday, counted in a Newsreader numeral in
+the corner: **WD1 Prepared · WD2 Refused · WD3 Plain Jira · WD4 Ask the agent · WD5 Signed off.**
+- **Transition:** a seal pressed onto the frame, the chapter title in its ring lettering; it lifts to
+  reveal the next shot. The seal is the app's own SVG and its own landing curve.
+- **Frame:** captures sit in a browser frame on the petrol field. Film graphics live only on the field,
+  never inside the browser frame: every stamp seen inside the frame is the app's, captured.
+- **Type and colour:** Newsreader italic for the thesis and hook; Plex Mono for keys, times and the
+  stopwatch; Plex Sans for captions. Only the app's state colours: green, amber, red, slate.
+- **Score:** ~60 BPM, synthesised, no samples. A muffled stamp thud on each chapter cut; minor at the
+  refusal; during the move-back a dry tick per second, silence at the snap-back; an open major chord on
+  the final green seal.
+- **The moment (WD3, ~1:25):** CLO-5 dragged to Done on the plain Jira board; a Plex Mono stopwatch
+  counts real time from the capture's frames over the uncut take; the card moves back by itself; the
+  stopwatch freezes at the true time, the score cuts, one thud lands a red seal beside Cloture's
+  comment; then Jira's own History tab shows the two changes.
+
+## Beat sheet
+| Time | Picture | On screen | Voice |
+|---|---|---|---|
+| 0:00–0:08 | Petrol card. An EP Prepared seal in the first slot; an identical EP seal drops into Signed off and is struck through in red | "Who checked the work? The person who did it." | "At month-end, every task is done by one person and checked by another. On a default Jira workflow, nothing stops them being the same person." (C-8) |
+| 0:08–0:14 | Title | *Month-end close in Jira, where nobody signs off their own work.* | The thesis. (C-1) |
+| 0:14–0:30 | WD1 counter. Cold page: camera from the numeral to the headline to the chain | Numbers as read off the take | "When auditors test a close control, they look for two different people and the time each signed. Cloture puts the close on a workday calendar, in dependency order, and says what is holding it up." (C-10, C-7) |
+| 0:30–0:38 | Diagram from the README: page, Rovo, Jira board → one rule | "Three ways to finish a task. One rule." | "Every way of finishing a task goes through the same rule." (C-2) |
+| 0:38–0:55 | "Mark CLO-5 prepared"; zoom as the seal lands | "Prepared · you · HH:MM" (from the take) | "The preparer marks it prepared. Cloture records who, and when." (C-7) |
+| 0:55–1:15 | WD2. "Try to sign off CLO-5"; red REFUSED seal at 2× zoom, held 3 s | "Same person: refused." | "The same person signing it off: refused, with the reason." (C-2) |
+| 1:15–1:55 | WD3. The moment (above), then the History tab | Stopwatch · "real time, uncut" | "In plain Jira too. Moved to Done without a sign-off, it's moved back, with a comment, and Jira's own history shows it." (C-4) |
+| 1:55–2:15 | WD4. Preparer asks Rovo to sign off CLO-5. Thinking at 4×, labelled; refusal at 1× | "Rovo · live · thinking at 4×" + true elapsed counter | "Through Cloture's Rovo agent: the same refusal." (C-2) |
+| 2:15–2:45 | Reviewer's window, labelled "second account". "What can I sign off right now, and what does it unblock?" Zoom on the answer | Speed label + counter | "Someone else asks the agent. Its answer comes from the computed close: what's waiting, and what it frees." (C-3, C-11) |
+| 2:45–3:05 | "Sign off CLO-5" → review card → Confirm selected; then the reviewer tries CLO-8, still blocked: refused | "A blocker is still open: refused." | "Signed off from the chat. And a task whose blocker is still open is refused too." (C-2, C-12) |
+| 3:05–3:20 | WD5. Split screen, one shared wall clock: the preparer's untouched page; the seal lands, connector turns green, headline moves on | "No reload" | "The preparer's page updates on its own." (C-9) |
+| 3:20–3:35 | 375 px phone, then end card | Thesis · install link · repo · "Limit: in plain Jira the rule acts after the move, within seconds." | none |
 
 ## Rules for the cut
-- Numbers (workday, overdue, seconds) are read off the screen in the take, never typed from this file.
-- Speed-ups are labelled on screen ("2× speed"); the shot 4 wait is not sped up.
-- Never on screen: email addresses, the install link's full URL in a browser bar, other projects' names.
+- Numbers and times come from the take, never typed from this file; a continuity sheet lists every on-screen time.
+- Speed-ups are labelled with a true elapsed counter; the move-back is never sped up or cut.
+- If Rovo shows "The request was invalid." and a retake doesn't clear it, keep it and caption it: "Rovo's notice; the action still runs." Never crop it out.
+- Never on screen: email addresses, the full site host, other projects or apps, notification badges, cookie banners.
 
-## Deliberately not in this video
-Seeding the sample close; Change project; the calendar below the field; undo; filters (cut, D-015);
-architecture beyond one line in the end card.
+## Deliberately not in this film
+Seeding (one 2× insert at most, if it fits), Change project, the calendar table, undo, filters (cut, D-015), architecture beyond the three-ways diagram.
 
-## Claims to add before recording
-- C-8 (the problem: in Jira the second check is a habit) needs a source for "whoever did the work
-  can move it to Done": true on a default workflow; check on a fresh site.
-- C-9 (the page updates on its own): E-019 shows it on v3.42.0; re-check on the recorded build.
+## Claims to verify before recording
+C-10 (what auditors look for), C-11 (the agent names what a sign-off unblocks), C-12 (refused while a blocker is open, on the recorded build); re-check C-4 and C-9 on the recorded build.

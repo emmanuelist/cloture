@@ -12,8 +12,12 @@ against live state before anything is published.
 | C-5 | It works on a Jira Free site with no Rovo; the agent isn't offered there | README proof table, Limits | E-014 | verified on v3.20.0; re-check on the final build | 2026-12-07 |
 | C-6 | The tests need no keys and no configuration: `npm ci && npm test`, 100 tests | README | E-022 (fresh clone, empty environment) | verified at a9e8e5c (94); 100 after this commit, re-run from a fresh clone before publishing | 2026-12-07 |
 | C-7 | Every value on the page is read from Jira or the sign-off ledger; the sample close is real Jira work items labelled `cloture-demo`, and the page says so | README | AGENTS rule 1; E-008 (seeded data read back); page footer text in `static/close/src/Close.tsx` | verified in code and on the dev site | 2026-12-07 |
-| C-8 | In Jira the second check is only a habit: whoever did the work can move it to Done | video 0:10 (planned) | — | unverified (true on a default workflow; check on a fresh site) | — |
+| C-8 | On a default Jira workflow, nothing stops the person who did the work from moving it to Done | film 0:00 (planned) | E-006: 12/12 moves to Done went through on default workflows (company- and team-managed) before Cloture moved them back | verified for default workflows; no claim about configured workflow conditions (Atlassian's pages on them returned 404, 2026-12-07) | 2026-12-07 |
 | C-9 | The preparer's page updates on its own when someone else signs off, without a reload | video 2:45 (planned) | E-019 (v3.42.0) | verified on v3.42.0; re-check on the recorded build | 2026-12-07 |
+| C-10 | When auditors test a close control, they look for two different people and the time each signed | film 0:14 (planned) | — | unverified: needs a public source (audit standard or guidance) or softer wording | — |
+| C-11 | The agent's answer names what is waiting for sign-off and what it frees | film 2:15 (planned) | E-013 covers blocker answers; this question not yet run | unverified | — |
+| C-12 | Through Rovo, a sign-off is refused while a blocker is open | film 2:45 (planned) | E-012 (MEC-8, v3.18.0) | verified on v3.18.0; re-check on the recorded build | 2026-12-07 |
+| C-13 | Atlassian's month-end close template for Jira lists a board, list, calendar, workflows and automations, and no sign-off step | README/form background (not in film) | atlassian.com/software/jira/templates/month-end-close, read 2026-12-07 | verified | 2026-12-07 |
 
 ## Proofs
 Proofs E-001…E-004 come from the feasibility spike (a throwaway app, not Cloture). They prove the
