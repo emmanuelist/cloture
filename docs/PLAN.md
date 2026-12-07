@@ -54,7 +54,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [x] Clean clone reproduces the tests: `git clone`, `npm ci`, `npm test` with no keys — done when a run from a fresh clone is recorded — E-022 (re-run before the repo goes public)
 - [ ] Cloture install link (generated 2026-12-07 for v3.43.0, D-018; regenerate after the final deploy) and setup steps a judge can follow on a clean Jira site — done when the link installs v-final on a fresh site and the first run works (re-run of E-003 on Cloture, not the spike)
 - [x] Decide (user): README cover image and video show the demo accounts' display names (the preparer's initials and the second account's name) — keep, or rename the second account first — D-017: keep; MIT licence added
-- [ ] Demo reset, then run of show and video script (docs/RUNOFSHOW.md, docs/VIDEO.md) — done when the script is timed under 5:00 and every narrated sentence has a claims row
+- [x] Demo reset, then run of show and video script (docs/RUNOFSHOW.md, docs/VIDEO.md) — done when the script is timed under 5:00 and every narrated sentence has a claims row — reset to a fresh close project CLO (E-023); script 3:30; C-8 and C-9 added, C-8 still unverified
 - [ ] Video recorded on the finished UI and uploaded (public YouTube, <5 min, no copyrighted music) — done when the link plays logged-out
 - [ ] Claims table re-checked against live state; `ui-audit.mjs` on the public pages (README once public, legal pages) — done when every row is `verified` with today's date or removed
 - [ ] `/benchmark` — done when its ranked fixes are done or recorded as cuts by the user

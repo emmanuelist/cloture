@@ -2,8 +2,8 @@
 _Last verified: 2026-12-07 15:00 UTC_
 
 **Thesis:** Month-end close in Jira, where nobody signs off their own work.
-**Milestone:** M3 · UI pass — all items done, awaiting confirmation (M2 done) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
-**Next action:** user confirms M3; then M4 (proof surface: README, ui-audit on the public pages).  Reset the dev site's sample close before any recording (test runs left MEC-10 prepared and MEC-1, MEC-2 signed off by the second account).
+**Milestone:** M4 · Proof surface — in progress (M3 confirmed 2026-12-07) · **Deadline:** 2026-12-22T20:00Z (time left: the clock line)
+**Next action:** record the video from docs/RUNOFSHOW.md on the dev site's fresh close (CLO), then the clean-site install from the new install link (needs a fresh Jira site from the user).
 **Blocked on:** nothing.
 
 ## Works (verified this session)
