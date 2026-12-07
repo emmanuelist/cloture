@@ -29,6 +29,8 @@ export interface AgentTask {
   waitingOn: string[];
   onCriticalPath: boolean;
   entity: string | null;
+  /** Times the preparer tried to sign this task off and Cloture refused. */
+  selfSignOffsRefused: number;
 }
 
 export interface AgentClose {
@@ -70,6 +72,7 @@ export function summarizeForAgent(input: {
     waitingOn: [...t.openBlockers],
     onCriticalPath: t.onCriticalPath,
     entity: t.entity,
+    selfSignOffsRefused: t.refusals,
   });
 
   const byId = new Map(close.tasks.map((t) => [t.id, t]));

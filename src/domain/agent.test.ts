@@ -48,6 +48,7 @@ describe('summarizeForAgent', () => {
     expect(s.criticalPath).toEqual(['MEC-6', 'MEC-5', 'MEC-8', 'MEC-10']);
     expect(s.today.workday).toMatch(/^WD3/);
     expect(s.counts).toMatchObject({ total: 5, signedOff: 1, selfSignOffsRefused: 1 });
+    expect(s.tasks.find((t) => t.key === 'MEC-6')).toMatchObject({ preparedBy: 'Amara Okafor', signedOffBy: 'Dana Ruiz', selfSignOffsRefused: 1 });
   });
 
   it('lists overdue, blocked and awaiting tasks with owners, preparers and who may sign', () => {
