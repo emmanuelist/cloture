@@ -2,6 +2,7 @@ import { router } from '@forge/bridge';
 import type { CloseView, TaskView } from '../../../src/domain/close';
 import type { CloseProject } from '../../../src/domain/contract';
 import { clock, isWeekend, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
+import { ChainOf } from './ChainVariants';
 import { initialsOf, Seal } from './Seal';
 
 export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
@@ -25,7 +26,7 @@ interface Props {
   onChangeProject: () => void;
 }
 
-type Named = Props & { nameOf: (id: string) => string };
+export type Named = Props & { nameOf: (id: string) => string };
 
 /** The one rule Cloture enforces, said the same way wherever the page names it. */
 export const RULE = 'Nobody signs off their own work.';
@@ -36,10 +37,10 @@ function keyList(keys: readonly string[], max = 3): string {
   return `${keys.slice(0, max - 1).join(', ')} and ${keys.length - (max - 1)} more`;
 }
 
-const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
+export const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
 
 /** A task key that opens the work item in Jira, so every row can be checked at its source. */
-function KeyLink({ k, className = 'k' }: { k: string; className?: string }) {
+export function KeyLink({ k, className = 'k' }: { k: string; className?: string }) {
   return (
     <button
       type="button"
@@ -96,7 +97,7 @@ export function Close(props: Props) {
           </div>
         </div>
 
-        <Chain {...props} nameOf={nameOf} />
+        <ChainOf {...props} nameOf={nameOf} />
 
         <div className="fieldfoot">
           <dl className="counts">
@@ -250,7 +251,7 @@ export function Close(props: Props) {
   );
 }
 
-function Chain(props: Named) {
+export function Chain(props: Named) {
   const { close, nameOf, viewer } = props;
   const byId = new Map(close.tasks.map((t) => [t.id, t]));
   const path = close.criticalPath.map((id) => byId.get(id)).filter((t): t is TaskView => t !== undefined);
@@ -324,7 +325,7 @@ function Chain(props: Named) {
   );
 }
 
-function nodeStatus(
+export function nodeStatus(
   t: TaskView,
   o: { refused: boolean; mine: boolean; preparer: string; nameOf: (id: string) => string; justRefused: boolean },
 ): string {
@@ -341,7 +342,7 @@ function nodeStatus(
   return `Waits on ${keyList(t.openBlockers)}`;
 }
 
-function FrontActions({ task, mine, busyKey, onAct }: Props & { task: TaskView; mine: boolean }) {
+export function FrontActions({ task, mine, busyKey, onAct }: Props & { task: TaskView; mine: boolean }) {
   const busy = busyKey !== null;
   if (task.state === 'awaiting-signoff') {
     return (

@@ -5,14 +5,21 @@ import { useId } from 'react';
  * lettering, initials at the centre, and a guilloche fill on a signed seal so
  * it reads as a mark of record. Every seal has a text label for screen readers.
  */
-export type SealState = 'signed' | 'refused' | 'empty';
+export type SealState = 'signed' | 'refused' | 'empty' | 'prepared';
 
 const RING = 'M32,32 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0';
 const GUILLOCHE = Array.from({ length: 12 }, (_, i) => i * 15);
 
 export function Seal({ state, initials = '', ring = '', label }: { state: SealState; initials?: string; ring?: string; label: string }) {
   const id = `ring-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
-  const text = state === 'signed' ? `SIGNED OFF · ${ring}` : state === 'refused' ? 'REFUSED · PREPARER' : 'AWAITING SIGN-OFF';
+  const text =
+    state === 'signed'
+      ? `SIGNED OFF · ${ring}`
+      : state === 'prepared'
+        ? `PREPARED · ${ring}`
+        : state === 'refused'
+          ? 'REFUSED · PREPARER'
+          : 'AWAITING SIGN-OFF';
   return (
     <svg className={`seal ${state}`} viewBox="0 0 64 64" role="img" aria-label={label}>
       <defs>
