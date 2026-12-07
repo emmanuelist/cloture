@@ -22,6 +22,22 @@ Both tracks show the wall clock; a continuity sheet lists every on-screen time a
 - [ ] Agent rehearsal on the fresh close: the reviewer's question in WD4 gets an answer that names the waiting task and what it frees
 - [ ] One throwaway session end to end
 
+## Rehearsal (2026-12-07, throwaway close REH): every shot ran by script
+- Capture: `internal/film/scripts/capture.mjs <shots>` with `CLOSE=<key>`; every take logs its events
+  (drop, Jira Done, Jira back, board back, sent, review card, confirmed, answered) with wall-clock times.
+- **Before the take, off camera:** the preparer marks the *next* critical-path task prepared (Rovo
+  prepare action). Cloture checks "not prepared" before "blocker open", so shot 8 refuses on the
+  blocker only if that task is already prepared. Goes on the continuity sheet.
+- Shot 4: the drag needs a few small moves before the glide; the script fails the take ("RETAKE") if Jira
+  hasn't shown Done within 8 s. 3 of 3 hardened runs: Jira moved it back 3.1–3.8 s after the drop;
+  **Jira's board shows it 9.1–9.9 s after the drop**. The stopwatch runs drop → board back (~10 s).
+  The comment and History sit below the fold: the script scrolls the task panel.
+- Rovo: review card 5–6 s after sending; answer 8–10 s after confirming. "The request was invalid."
+  did not appear in 4 runs.
+- Shot 7: the seal reached the preparer's untouched page 0.1 s after the agent answered (the page re-reads
+  every 10 s, so allow up to ~10 s).
+- Refusal counts accumulate: on the fresh take the page should say refused 2 times (shots 3 and 5).
+
 ## Shots, in recording order
 | # | Track | Shot | Must show |
 |---|---|---|---|
