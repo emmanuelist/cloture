@@ -26,7 +26,7 @@ Deadline source: Codegeist 2026 official rules §1 (deadline 2026-12-22 12:00 PT
 - [ ] Sample close: "Set up a sample close" creates real tasks in the close project labelled `cloture-demo` with due dates on the current close's workdays and Blocks links; issue type and link type read from the site, never assumed; refuses to run twice — done when it runs on the dev site and the Jira Free site · code and 14 tests; ran on the dev site (MEC, 13 tasks, 9 links) after two live fixes — E-008; **Jira Free site run pending**
 - [x] Close page on real data: the D-010/D-011 design in React (fonts bundled, tokens light/dark), loading / empty / error / not-set-up states, prepare and sign-off buttons — done when screenshots at 375 and 1440 show seeded data from the dev site · done 2026-12-06: E-008 (dark mode on the deployed page not yet checked)
 - [ ] Signature component: three variants of the seal-and-chain on real data, one chosen by screenshot (DECISIONS entry)
-- [ ] Live round trip on the deployed app: one person prepares, the second account signs off, the task moves to Done and stays (trigger allows); the preparer is refused — done when E-008 captures it · preparer refused live (E-008); second-account sign-off pending
+- [x] Live round trip on the deployed app: one person prepares, the second account signs off, the task moves to Done and stays (trigger allows); the preparer is refused — done when E-008 captures it · done 2026-12-07: preparer refused, second account signed off, MEC-6 stayed Done — E-008
 
 ### M2 · Core claim
 - [ ] (placeholder)

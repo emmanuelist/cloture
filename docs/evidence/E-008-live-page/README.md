@@ -22,3 +22,13 @@ Not yet checked: dark mode on the deployed page.
 **Enforcement re-check on v3.6.0.** MEC-1 (never stamped) moved to Done through plain Jira REST as the owner (204);
 read back To Do after 6.2 s with one comment: "Cloture moved this back to To Do: nobody has marked it prepared or
 signed it off in Cloture yet. A close task is done only when someone other than its preparer signs it off."
+
+**The allow path, live (2026-12-07, v3.10.0).** The second account (Ayo Sekina) opened Cloture on the dev site and
+pressed "Sign off MEC-6" (prepared by the owner on 2026-12-06). Page notice: signed off. Read back as the owner through
+Jira REST: MEC-6 status Done; changelog has exactly one status change, To Do → Done by Ayo Sekina at 10:16:24Z; still
+Done 40 s later with no Cloture comment (the trigger allowed it). The page then showed the signed seal (AS) at the front
+of the chain, "Signed off by Ayo Sekina · 7 Dec, 11:16", counts Signed off 1 · Self sign-offs refused 1. Screenshot kept
+in internal/ (shows names).
+
+Found on the way: with MEC-6 signed, the headline points at MEC-8 ("blocked by MEC-5"), but MEC-5, the task someone can
+act on, is not on the drawn chain. The front should be the actionable task.
