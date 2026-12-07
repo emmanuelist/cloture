@@ -34,6 +34,13 @@ const build = (tasks: CloseTask[], ledger: Record<string, LedgerEntry> = {}) =>
   buildClose({ tasks, ledger: new Map(Object.entries(ledger)), periodEnd: END, today: TODAY, nameOf });
 
 describe('buildClose', () => {
+  it('breaks a tie between equal blockers by key, whatever order Jira lists the links in', () => {
+    const tie = (order: string[]) =>
+      build([task('5', 'Bank rec, operating', '2026-12-01'), task('6', 'Bank rec, sterling', '2026-12-01'), task('8', 'Intercompany', '2026-12-02', order)]);
+    expect(tie(['5', '6']).criticalPath).toEqual(['5', '8']);
+    expect(tie(['6', '5']).criticalPath).toEqual(['5', '8']);
+  });
+
   it('lays tasks on workdays and finds the critical path through the Blocks links', () => {
     const v = build(CHAIN);
     expect(v.todayWorkday).toBe(3);

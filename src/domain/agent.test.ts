@@ -45,7 +45,7 @@ describe('summarizeForAgent', () => {
     const s = summary({ '6': { prepared: { accountId: AMARA, at }, signedOff: { accountId: DANA, at }, refusals: 1 } });
     expect(s.rule).toBe(RULE);
     expect(s.next).toEqual({ key: 'MEC-5', summary: 'Bank reconciliation US', needs: 'someone to prepare it' });
-    expect(s.criticalPath).toEqual(['MEC-6', 'MEC-5', 'MEC-8', 'MEC-10']);
+    expect(s.criticalPath).toEqual(['MEC-5', 'MEC-8', 'MEC-10']); // MEC-5 and MEC-6 tie (same day): the lower key
     expect(s.today.workday).toMatch(/^WD3/);
     expect(s.counts).toMatchObject({ total: 5, signedOff: 1, selfSignOffsRefused: 1 });
     expect(s.tasks.find((t) => t.key === 'MEC-6')).toMatchObject({ preparedBy: 'Amara Okafor', signedOffBy: 'Dana Ruiz', selfSignOffsRefused: 1 });

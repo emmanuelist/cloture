@@ -230,6 +230,7 @@ export function criticalPath(
   const ids = views.map((v) => v.id).filter(include);
   const inSet = new Set(ids);
   const workday = new Map(views.map((v) => [v.id, v.workday ?? Number.NEGATIVE_INFINITY]));
+  const keyOf = new Map(views.map((v) => [v.id, v.key]));
   const depth = new Map<string, number>();
   const via = new Map<string, string | null>();
   const visiting = new Set<string>();
@@ -237,7 +238,10 @@ export function criticalPath(
   const better = (a: string, b: string | null) =>
     b === null ||
     (depth.get(a) ?? 0) > (depth.get(b) ?? 0) ||
-    ((depth.get(a) ?? 0) === (depth.get(b) ?? 0) && (workday.get(a) ?? 0) > (workday.get(b) ?? 0));
+    ((depth.get(a) ?? 0) === (depth.get(b) ?? 0) &&
+      ((workday.get(a) ?? 0) > (workday.get(b) ?? 0) ||
+        // Equal depth and day: the lower key, so the path doesn't depend on the order Jira lists links in.
+        ((workday.get(a) ?? 0) === (workday.get(b) ?? 0) && byKey(keyOf.get(a) ?? a, keyOf.get(b) ?? b) < 0)));
 
   const visit = (id: string): number => {
     const known = depth.get(id);
