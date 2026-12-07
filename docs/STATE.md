@@ -26,8 +26,8 @@ _Last verified: 2026-12-07 13:05 UTC_
 
 ## Broken or unverified
 - Rovo shows "The request was invalid." beside a fresh review card before it is confirmed; the action still runs (CONTEXT trap 27). Visible in a demo.
-- Front card at 1440 px: "Sign off MEC-8" button and its caption wrap into each other (M3).
-- Dark mode on the deployed page: unverified
+- Server error, "no close set up" and "all signed off" states: reviewed in code only (E-015)
+- Phone: with 150-character task names the sign-off button falls below the first screen (E-015)
 - Plain-Jira dependency case (move a blocked task to Done) not run separately; follows from E-006
 
 ## Claims not yet verified
