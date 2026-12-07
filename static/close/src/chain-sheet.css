@@ -34,6 +34,14 @@
 }
 /* Phones: tasks already signed off fold to one line, so the front and its action come up the first screen. */
 @media (max-width: 63.99rem) {
+  /* The action before its status line, so a long status (a refusal on record) can't push it off the screen. */
+  .sheetrow.front > .actions {
+    order: 1;
+  }
+  .sheetrow.front > .ns,
+  .sheetrow.front > .sheetmsg {
+    order: 2;
+  }
   .sheetrow.past {
     padding: 0.625rem 1rem;
   }
