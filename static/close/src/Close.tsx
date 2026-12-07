@@ -114,6 +114,9 @@ interface Props {
   stale: boolean;
   onAct: Act;
   onChangeProject: () => void;
+  /** Finish an interrupted sample-close setup: add the dependencies it didn't link. */
+  onLinkSample: () => void;
+  linkingSample: boolean;
 }
 
 export type Named = Props & { nameOf: (id: string) => string };
@@ -154,6 +157,8 @@ export function Close(props: Props) {
   const nameOf = (id: string) => names[id] ?? "someone";
   const lastWorkday = Math.max(1, ...close.tasks.map((t) => t.workday ?? 1));
   const anySample = close.tasks.some((t) => t.sample);
+  // A sample close with no dependency at all is one whose setup stopped before linking: say so, offer the fix.
+  const unlinkedSample = close.tasks.length > 1 && close.tasks.every((t) => t.sample && t.blockedBy.length === 0);
   const waiting = close.tasks.filter(
     (t) =>
       t.state === "awaiting-signoff" && t.prepared?.accountId !== props.viewer,
@@ -299,6 +304,14 @@ export function Close(props: Props) {
               {anySample &&
                 " · sample close: tasks labelled cloture-demo were created by Cloture in Jira"}
             </p>
+            {unlinkedSample && (
+              <p className="read">
+                The sample close is missing its dependencies, so no task waits on another.{" "}
+                <button type="button" className="linkbtn" disabled={props.linkingSample} onClick={props.onLinkSample}>
+                  {props.linkingSample ? "Linking the sample tasks…" : "Link the sample tasks"}
+                </button>
+              </p>
+            )}
           </div>
         </div>
       </header>

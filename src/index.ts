@@ -12,6 +12,7 @@ import {
   getProjectName,
   JiraError,
   keysWithLabel,
+  issuesByKey,
   linkBlocks,
 } from './jira';
 import { seedSampleClose, type SeedResult } from './seed';
@@ -116,6 +117,7 @@ resolver.define('seedSampleClose', async (): Promise<SeedResult> => {
       bulkCreate: (issues) => bulkCreateIssues(u, issues),
       linkTypes: () => getLinkTypes(u),
       linkBlocks: (t, a, b) => linkBlocks(u, t, a, b),
+      readIssues: (keys) => issuesByKey(u, keys),
     },
     key,
     periodEnd,

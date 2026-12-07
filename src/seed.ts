@@ -2,7 +2,7 @@
  * "Set up a sample close": creates the sample close as real Jira tasks in the
  * close project, as the signed-in project admin. It reads the issue type and
  * link type from the site rather than assuming them, refuses to run twice,
- * and returns the tasks as Jira lists them afterwards. If an earlier run
+ * and links the tasks it created by reading them back by key. If an earlier run
  * created every task but stopped before linking them all, running it again
  * adds only the missing links.
  */
@@ -20,11 +20,9 @@ export interface SeedDeps {
   bulkCreate: (issues: Array<{ fields: Record<string, unknown> }>) => Promise<BulkCreateResult>;
   linkTypes: () => Promise<LinkTypeRef[]>;
   linkBlocks: (linkTypeId: string, blockerKey: string, blockedKey: string) => Promise<void>;
-  /** Wait between search retries; injectable so tests don't sleep. */
-  pause?: (ms: number) => Promise<void>;
+  /** Read issues by key: no search index, so no lag after creating them. */
+  readIssues: (keys: string[]) => Promise<Array<{ key: string; summary: string; blockedBy?: string[] }>>;
 }
-
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const fail = (message: string): SeedResult => ({ ok: false, message });
 
@@ -68,13 +66,9 @@ export async function seedSampleClose(deps: SeedDeps, projectKey: string, period
     return fail(`Jira created ${result.issues.length} of ${plan.length} sample tasks (${why}). Check ${projectKey} before trying again.`);
   }
 
-  // Map each planned task to its Jira key by summary, from Jira's own listing.
-  // Search lags creation by a moment (seen live: a run linked 3 of 9), so wait until every task is listed.
-  let listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
-  for (let tries = 0; tries < 8 && !plan.every((t) => listed.some((l) => l.summary === t.summary)); tries++) {
-    await (deps.pause ?? pause)(750);
-    listed = await deps.keysWithLabel(projectKey, SAMPLE_LABEL);
-  }
+  // Map each planned task to its Jira key by summary, reading the created issues back by key. Search lags
+  // creation (seen live: one run linked 3 of 9, another none of 19), so it is not used here.
+  const listed = await deps.readIssues(result.issues.map((i) => i.key));
   const { links, notes } = await linkPlan(deps, plan, listed);
   return { ok: true, created: listed.map((i) => i.key), links, notes };
 }

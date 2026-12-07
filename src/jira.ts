@@ -274,6 +274,23 @@ export async function linkBlocks(who: Requester, linkTypeId: string, blockerKey:
   });
 }
 
+/**
+ * Read issues straight by key (GET /rest/api/3/issue/{key}), with the keys of the tasks that block each one.
+ * Unlike search this has no index lag, so it sees issues the moment they are created.
+ */
+export async function issuesByKey(
+  who: Requester,
+  keys: string[],
+): Promise<Array<{ key: string; summary: string; blockedBy: string[] }>> {
+  const params = new URLSearchParams({ fields: 'summary,issuelinks' });
+  const raws = await Promise.all(keys.map((k) => send<RawIssue>(who, route`/rest/api/3/issue/${k}?${params}`)));
+  return raws.map((i) => ({
+    key: i.key,
+    summary: i.fields.summary ?? '',
+    blockedBy: (i.fields.issuelinks ?? []).filter((l) => isBlocksType(l.type) && l.inwardIssue?.key).map((l) => l.inwardIssue?.key ?? ''),
+  }));
+}
+
 /** Tasks in a project carrying a label, with the keys of the tasks that block each one. */
 export async function keysWithLabel(
   who: Requester,

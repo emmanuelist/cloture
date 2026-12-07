@@ -33,6 +33,7 @@ export function App() {
   const [changing, setChanging] = useState(false);
   /** A sign-off waiting for the reviewer to confirm what they are attesting to (F6). */
   const [confirming, setConfirming] = useState<TaskView | null>(null);
+  const [linkingSample, setLinkingSample] = useState(false);
 
   // The undo offer on a "prepared" notice lasts until shortly before the server's two-minute window closes, and says when (F9).
   useEffect(() => {
@@ -243,6 +244,24 @@ export function App() {
       notice={notice}
       onAct={onAct}
       onChangeProject={() => setChanging(true)}
+      linkingSample={linkingSample}
+      onLinkSample={() => {
+        setLinkingSample(true);
+        // The seeder finds the sample tasks already there and adds only the missing links.
+        void call<SeedResult>('seedSampleClose')
+          .then((res) =>
+            setNotice(
+              res.ok
+                ? { tone: 'ok', text: `Linked ${res.links} dependencies between the sample tasks.${res.notes.length ? ' ' + res.notes.join(' ') : ''}` }
+                : { tone: 'info', text: res.message },
+            ),
+          )
+          .catch((err: unknown) => setNotice({ tone: 'info', text: `Couldn’t link the sample tasks: ${errorText(err)}` }))
+          .finally(() => {
+            setLinkingSample(false);
+            void refresh();
+          });
+      }}
     />
     {confirming && (
       <ConfirmSignOff

@@ -24,6 +24,7 @@ function fakeJira(over: Partial<SeedDeps> = {}) {
     linkBlocks: async (_type, blocker, blocked) => {
       links.push(`${blocker}>${blocked}`);
     },
+    readIssues: async (keys) => created.filter((c) => keys.includes(c.key)),
     ...over,
   };
   return { deps, created, links, bulk: () => bulkFields };
@@ -73,27 +74,20 @@ describe('seedSampleClose', () => {
     expect(j.links).toHaveLength(0);
   });
 
-  it('waits for search to list every new task before linking (search lags creation)', async () => {
+  it('links every new task even while search lists none of them yet (search lags creation)', async () => {
     const j = fakeJira();
     let calls = 0;
     const full = j.deps.keysWithLabel;
-    j.deps.keysWithLabel = async (p, l) => {
-      calls++;
-      const all = await full(p, l);
-      return calls === 2 ? all.slice(0, 4) : all; // first listing after create is partial
-    };
-    j.deps.pause = async () => undefined;
+    j.deps.keysWithLabel = async (p, l) => (++calls === 1 ? full(p, l) : []); // search never catches up
     const r = await seedSampleClose(j.deps, 'CLOSE', END);
     const total = SAMPLE_TASKS.reduce((n, t) => n + (t.blockedBy?.length ?? 0), 0);
     expect(r).toMatchObject({ ok: true, links: total, notes: [] });
+    expect(j.links).toHaveLength(total);
   });
 
-  it('says how many dependencies were not linked when search never lists every task', async () => {
+  it('says how many dependencies were not linked when Jira returns fewer tasks than it created', async () => {
     const j = fakeJira();
-    let calls = 0;
-    const full = j.deps.keysWithLabel;
-    j.deps.keysWithLabel = async (p, l) => (++calls === 1 ? [] : (await full(p, l)).slice(0, 4));
-    j.deps.pause = async () => undefined;
+    j.deps.readIssues = async (keys) => j.created.filter((c) => keys.slice(0, 4).includes(c.key));
     const r = await seedSampleClose(j.deps, 'CLOSE', END);
     expect(r.ok && r.notes[0]).toMatch(/weren't linked/);
   });

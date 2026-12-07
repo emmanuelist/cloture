@@ -18,7 +18,7 @@ and two different day numbers on one screen would read as invented.
 - **Score:** ~60 BPM, synthesised, no samples. A muffled stamp thud on each chapter cut; minor at the
   refusal; during the move-back a dry tick per second, silence at the snap-back; an open major chord on
   the final green seal.
-- **The moment (chapter 3, ~1:25):** CLO-5 dragged to Done on the plain Jira board; a Plex Mono stopwatch
+- **The moment (chapter 3, ~1:25):** NOV-5 dragged to Done on the plain Jira board; a Plex Mono stopwatch
   counts real time from the capture's frames over the uncut take; the card moves back by itself; the
   stopwatch freezes at the true time, the score cuts, one thud lands a red seal beside Cloture's
   comment; then Jira's own History tab shows the two changes.
@@ -30,12 +30,12 @@ and two different day numbers on one screen would read as invented.
 | 0:08–0:14 | Title | *Month-end close in Jira, where nobody signs off their own work.* | The thesis. (C-1) |
 | 0:14–0:30 | Chapter 1. Cold page: camera from the numeral to the headline to the chain | Numbers as read off the take | "Audit-ready evidence names who prepared each task, who reviewed it, and when. Cloture records exactly that, on a workday calendar in dependency order." (C-10, C-7) |
 | 0:30–0:38 | Diagram from the README: page, Rovo, Jira board → one rule | "Three ways to finish a task. One rule." | "Every way of finishing a task goes through the same rule." (C-2) |
-| 0:38–0:55 | "Mark CLO-5 prepared"; zoom as the seal lands | "Prepared · you · HH:MM" (from the take) | "The preparer marks it prepared. Cloture records who, and when." (C-7) |
-| 0:55–1:15 | Chapter 2. "Try to sign off CLO-5"; red REFUSED seal at 2× zoom, held 3 s | "Same person: refused." | "The same person signing it off: refused, with the reason." (C-2) |
+| 0:38–0:55 | "Mark NOV-5 prepared"; zoom as the seal lands | "Prepared · you · HH:MM" (from the take) | "The preparer marks it prepared. Cloture records who, and when." (C-7) |
+| 0:55–1:15 | Chapter 2. "Try to sign off NOV-5"; red REFUSED seal at 2× zoom, held 3 s | "Same person: refused." | "The same person signing it off: refused, with the reason." (C-2) |
 | 1:15–1:55 | Chapter 3. The moment (above), then the History tab | Stopwatch · "real time, uncut" | "In plain Jira too. Moved to Done without a sign-off, it's moved back, with a comment, and Jira's own history shows it." (C-4) |
-| 1:55–2:15 | Chapter 4. Preparer asks Rovo to sign off CLO-5. Thinking at 4×, labelled; refusal at 1× | "Rovo · live · thinking at 4×" + true elapsed counter | "Through Cloture's Rovo agent: the same refusal." (C-2) |
+| 1:55–2:15 | Chapter 4. Preparer asks Rovo to sign off NOV-5. Thinking at 4×, labelled; refusal at 1× | "Rovo · live · thinking at 4×" + true elapsed counter | "Through Cloture's Rovo agent: the same refusal." (C-2) |
 | 2:15–2:45 | Reviewer's window, labelled "second account". "What can I sign off right now, and what does it unblock?" Zoom on the answer | Speed label + counter | "Someone else asks the agent. Its answer comes from the computed close: what's waiting, and what it frees." (C-3, C-11) |
-| 2:45–3:05 | "Sign off CLO-5" → review card → Confirm selected; then the reviewer tries CLO-8, still blocked: refused | "A blocker is still open: refused." | "Signed off from the chat. And a task whose blocker is still open is refused too." (C-2, C-12) |
+| 2:45–3:05 | "Sign off NOV-5" → review card → Confirm selected; then the reviewer tries NOV-8, still blocked: refused | "A blocker is still open: refused." | "Signed off from the chat. And a task whose blocker is still open is refused too." (C-2, C-12) |
 | 3:05–3:20 | Chapter 5. Split screen, one shared wall clock: the preparer's untouched page; the seal lands, connector turns green, headline moves on | "No reload" | "The preparer's page updates on its own." (C-9) |
 | 3:20–3:35 | 375 px phone, then end card | Thesis · install link · repo · "Limit: in plain Jira the rule acts after the move, within seconds." | none |
 
