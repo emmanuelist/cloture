@@ -124,6 +124,9 @@
   color: var(--close-field-muted);
   font-size: 0.9375rem;
 }
+.sheetrow.refused .ns {
+  color: var(--field-refused);
+}
 .sheetrow .actions {
   margin-top: 0.5rem;
   display: flex;

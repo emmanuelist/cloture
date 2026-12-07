@@ -32,7 +32,7 @@
   --page-rule: #d5dde0;
   --page-today: #e3edf0;
   --control-border: #7d8b92; /* 3.2:1 on the ground */
-  --focus-ring: var(--ds-border-focused, #2f6fe0);
+  --focus-ring: #1f5fcc; /* 5.4:1 on the ground; Jira's own blue was 3.2:1 here */
 
   /* Sign-off states on the page */
   --stamp-signed: #1d7348;
@@ -49,6 +49,7 @@
 }
 
 html[data-color-mode='dark'] {
+  --focus-ring: var(--ds-border-focused, #85b8ff);
   color-scheme: dark;
   --close-field: #0c3a4a;
   --close-field-ink: #e8f1f4;

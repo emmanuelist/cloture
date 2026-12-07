@@ -5,7 +5,13 @@ import { Close, RULE, type Notice } from './Close';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'loaded'; result: CloseResult; readAt: Date };
 
-const errorText = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong.');
+/** A sentence for the page; technical bridge text goes to the console instead (F13). */
+const errorText = (err: unknown): string => {
+  const raw = err instanceof Error ? err.message : '';
+  if (raw && raw.length <= 160 && !/invoking the function|Error:|status code|ForgeAppError|stack/i.test(raw)) return raw;
+  if (raw) console.error('[cloture]', raw);
+  return 'Cloture’s server didn’t answer as expected.';
+};
 
 export function App() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
@@ -34,14 +40,17 @@ export function App() {
   // quietly when the page comes back into view and every 10 s while it is visible. A failed quiet
   // read keeps the last good close on screen instead of replacing it with an error.
   const acting = useRef(false);
+  const [quietFails, setQuietFails] = useState(0);
   useEffect(() => {
     const quiet = async () => {
       if (acting.current || document.visibilityState !== 'visible') return;
       try {
         const result = await call<CloseResult>('getClose');
         if (!acting.current) setLoad({ state: 'loaded', result, readAt: new Date() });
+        setQuietFails(0);
       } catch {
-        // keep what is on screen; the next tick tries again
+        // Keep what is on screen and say so after two misses; the next tick tries again.
+        setQuietFails((n) => n + 1);
       }
     };
     const onVisible = () => void quiet();
@@ -140,6 +149,7 @@ export function App() {
       names={r.names}
       viewer={r.viewer}
       readAt={load.readAt}
+      stale={quietFails >= 2}
       busyKey={busyKey}
       landKey={landKey}
       refusedKey={refusedKey}
@@ -311,15 +321,19 @@ function Loading() {
             </div>
           </div>
         </div>
-        <ol className="nodes ghostchain" aria-hidden="true">
+        <ol className="sheets ghostchain" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
-            <li key={i} className="node blocked">
-              <div className="sealbox">
-                <span className="pend" />
-              </div>
-              <div className="nt">
-                <span className="bar" />
-                <span className="bar short" />
+            <li key={i} className="sheetrow">
+              <span className="bar short" />
+              <span className="bar" />
+              <div className="stamps">
+                <span className="slot">
+                  <span className="blank" />
+                </span>
+                <span className="neq">≠</span>
+                <span className="slot">
+                  <span className="blank" />
+                </span>
               </div>
             </li>
           ))}

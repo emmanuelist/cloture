@@ -1,15 +1,26 @@
-import { router } from '@forge/bridge';
-import type { CloseView, TaskView } from '../../../src/domain/close';
-import type { CloseProject } from '../../../src/domain/contract';
-import { clock, isWeekend, keepDashes, longDate, monthYear, shortDate, stampTime, weekdayDate, workdayName } from './format';
-import { ChainOf } from './ChainSheet';
-import { chainModel } from './chainModel';
-import { initialsOf, Seal } from './Seal';
+import { router } from "@forge/bridge";
+import type { CloseView, TaskView } from "../../../src/domain/close";
+import type { CloseProject } from "../../../src/domain/contract";
+import {
+  clock,
+  isWeekend,
+  keepDashes,
+  longDate,
+  monthYear,
+  shortDate,
+  stampDay,
+  stampTime,
+  weekdayDate,
+  workdayName,
+} from "./format";
+import { ChainOf } from "./ChainSheet";
+import { chainModel } from "./chainModel";
+import { initialsOf, Seal } from "./Seal";
 
-export type Act = (kind: 'prepare' | 'signOff', key: string) => void;
+export type Act = (kind: "prepare" | "signOff", key: string) => void;
 
 export interface Notice {
-  tone: 'ok' | 'refused' | 'info';
+  tone: "ok" | "refused" | "info";
   text: string;
   /** The task the notice is about: shown on that task's card when the sheet draws it. */
   key?: string;
@@ -17,13 +28,31 @@ export interface Notice {
 
 /** Open and past its due workday. */
 export const isOverdue = (t: TaskView, todayWorkday: number) =>
-  t.state !== 'signed-off' && t.workday !== null && t.workday < todayWorkday;
+  t.state !== "signed-off" && t.workday !== null && t.workday < todayWorkday;
 
-function paceText({ behindWorkdays, overdue, open }: CloseView['pace']): string {
-  if (open === 0) return '';
-  const late = overdue > 0 ? ` · ${overdue} overdue` : '';
-  if (behindWorkdays > 0) return `Critical path ${behindWorkdays} ${behindWorkdays === 1 ? 'workday' : 'workdays'} behind${late}`;
-  return overdue > 0 ? `Critical path on time${late}` : 'On schedule';
+/** Move focus to a heading without touching the frame's URL. */
+const skipTo = (id: string) => (e: { preventDefault: () => void }) => {
+  e.preventDefault();
+  // The calendar has a table (desktop) and a list (phone); take the one on screen.
+  const el = [id, id === "cal-h" ? "days-h" : ""]
+    .map((x) => document.getElementById(x))
+    .find((x) => x?.offsetParent);
+  if (!el) return;
+  el.setAttribute("tabindex", "-1");
+  el.focus();
+  el.scrollIntoView({ block: "start" });
+};
+
+function paceText({
+  behindWorkdays,
+  overdue,
+  open,
+}: CloseView["pace"]): string {
+  if (open === 0) return "";
+  const late = overdue > 0 ? ` · ${overdue} overdue` : "";
+  if (behindWorkdays > 0)
+    return `Critical path ${behindWorkdays} ${behindWorkdays === 1 ? "workday" : "workdays"} behind${late}`;
+  return overdue > 0 ? `Critical path on time${late}` : "On schedule";
 }
 
 interface Props {
@@ -36,6 +65,8 @@ interface Props {
   landKey: string | null;
   refusedKey: string | null;
   notice: Notice | null;
+  /** Quiet re-reads have failed: the close on screen may be out of date. */
+  stale: boolean;
   onAct: Act;
   onChangeProject: () => void;
 }
@@ -43,23 +74,29 @@ interface Props {
 export type Named = Props & { nameOf: (id: string) => string };
 
 /** The one rule Cloture enforces, said the same way wherever the page names it. */
-export const RULE = 'Nobody signs off their own work.';
+export const RULE = "Nobody signs off their own work.";
 
 /** "MEC-7, MEC-9 and 2 more": long blocker lists stay short on a phone. */
 function keyList(keys: readonly string[], max = 3): string {
-  if (keys.length <= max) return keys.join(', ');
-  return `${keys.slice(0, max - 1).join(', ')} and ${keys.length - (max - 1)} more`;
+  if (keys.length <= max) return keys.join(", ");
+  return `${keys.slice(0, max - 1).join(", ")} and ${keys.length - (max - 1)} more`;
 }
 
-export const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
+export const times = (n: number) => (n === 1 ? "once" : `${n} times`);
 
 /** A task key that opens the work item in Jira, so every row can be checked at its source. */
-export function KeyLink({ k, className = 'k' }: { k: string; className?: string }) {
+export function KeyLink({
+  k,
+  className = "k",
+}: {
+  k: string;
+  className?: string;
+}) {
   return (
     <button
       type="button"
       className={`keylink ${className}`}
-      onClick={() => void router.open({ target: 'issue', issueKey: k })}
+      onClick={() => void router.open({ target: "issue", issueKey: k })}
       aria-label={`${k}, open in Jira`}
     >
       {k}
@@ -69,25 +106,51 @@ export function KeyLink({ k, className = 'k' }: { k: string; className?: string 
 
 export function Close(props: Props) {
   const { close, project, names, readAt, notice } = props;
-  const nameOf = (id: string) => names[id] ?? 'someone';
+  const nameOf = (id: string) => names[id] ?? "someone";
   const lastWorkday = Math.max(1, ...close.tasks.map((t) => t.workday ?? 1));
   const anySample = close.tasks.some((t) => t.sample);
-  const waiting = close.tasks.filter((t) => t.state === 'awaiting-signoff' && t.prepared?.accountId !== props.viewer);
+  const waiting = close.tasks.filter(
+    (t) =>
+      t.state === "awaiting-signoff" && t.prepared?.accountId !== props.viewer,
+  );
   const todayDay = close.days.find((d) => d.workday === close.todayWorkday);
   const weekend = isWeekend(close.today);
   const pace = paceText(close.pace);
-  const noticeOnSheet = notice?.key !== undefined && chainModel(close, props.viewer, nameOf, props.refusedKey).shown.some((n) => n.t.key === notice.key);
+  const groups = groupByDay(close);
+  // Phones list every workday top to bottom; on a late workday "today" is far down, so offer a jump.
+  const upcoming = groups.find(
+    (g) => g.id !== "none" && Number(g.id) >= close.todayWorkday,
+  );
+  const jump = upcoming && upcoming !== groups[0] ? upcoming : null;
+  const noticeOnSheet =
+    notice?.key !== undefined &&
+    chainModel(close, props.viewer, nameOf, props.refusedKey).shown.some(
+      (n) => n.t.key === notice.key,
+    );
 
   return (
     <>
+      <nav className="skips" aria-label="Skip to">
+        <a href="#waiting-h" onClick={skipTo("waiting-h")}>
+          Skip to Waiting for your sign-off
+        </a>
+        <a href="#cal-h" onClick={skipTo("cal-h")}>
+          Skip to the calendar
+        </a>
+      </nav>
       <header className="field">
         <div className="top">
           <span className="brand">Cloture</span>
           <span className="rule">{RULE}</span>
           <span className="period">
-            Close of {monthYear(close.periodEnd)} · {project.name} ({project.key})
+            Close of {monthYear(close.periodEnd)} · {project.name} (
+            {project.key})
           </span>
-          <button type="button" className="linkbtn" onClick={props.onChangeProject}>
+          <button
+            type="button"
+            className="linkbtn"
+            onClick={props.onChangeProject}
+          >
             Change project
           </button>
         </div>
@@ -95,17 +158,29 @@ export function Close(props: Props) {
         <div className="hero">
           <div className="wd">
             <span className="big" aria-hidden="true">
-              {close.todayWorkday < 0 ? `−${-close.todayWorkday}` : close.todayWorkday}
+              {close.todayWorkday < 0
+                ? `−${-close.todayWorkday}`
+                : close.todayWorkday}
             </span>
             <div>
               <span className="of">
-                {close.todayWorkday > 0 ? `Workday ${close.todayWorkday} of ${lastWorkday}` : `Workday ${workdayName(close.todayWorkday)}`}
+                {close.todayWorkday > 0
+                  ? `Workday ${close.todayWorkday} of ${lastWorkday}`
+                  : `Workday ${workdayName(close.todayWorkday)}`}
               </span>
               <span className="date">
                 {longDate(close.today)}
-                {weekend && todayDay && ` · weekend, ${workdayName(todayDay.workday)} is ${weekdayDate(todayDay.date)}`}
+                {weekend &&
+                  todayDay &&
+                  ` · weekend, ${workdayName(todayDay.workday)} is ${weekdayDate(todayDay.date)}`}
               </span>
-              {pace && <span className={`pace${close.pace.behindWorkdays > 0 ? ' behind' : ''}`}>{pace}</span>}
+              {pace && (
+                <span
+                  className={`pace${close.pace.behindWorkdays > 0 ? " behind" : ""}`}
+                >
+                  {pace}
+                </span>
+              )}
             </div>
           </div>
           <div className="headline">
@@ -126,31 +201,63 @@ export function Close(props: Props) {
               <dt>Awaiting a second person</dt>
               <dd>{close.counts.awaiting}</dd>
             </div>
-            <div className="c-refused">
-              <dt>Self sign-offs refused</dt>
-              <dd>{close.counts.refusals}</dd>
+            <div className="c-ready">
+              <dt>Ready to prepare</dt>
+              <dd>{close.counts.ready}</dd>
             </div>
             <div className="c-blocked">
               <dt>Blocked</dt>
               <dd>{close.counts.blocked}</dd>
             </div>
           </dl>
-          <p className="read">
-            Tasks read from Jira at {clock(readAt)} · sign-offs from Cloture’s ledger
-            {anySample && ' · sample close: tasks labelled cloture-demo were created by Cloture in Jira'}
-          </p>
+          <div className="provenance">
+            <p className="tally">
+              {close.tasks.length} {close.tasks.length === 1 ? "task" : "tasks"}{" "}
+              in this close
+              {close.counts.refusals > 0 && (
+                <span className="refnote">
+                  {" "}
+                  · {close.counts.refusals} self sign-
+                  {close.counts.refusals === 1 ? "off" : "offs"} refused
+                </span>
+              )}
+            </p>
+            <p className="read">
+              {props.stale ? (
+                <span className="stale">
+                  Couldn’t refresh since {clock(readAt)}; showing the last read.
+                </span>
+              ) : (
+                <>Tasks read from Jira at {clock(readAt)}</>
+              )}{" "}
+              · sign-offs from Cloture’s ledger
+              {anySample &&
+                " · sample close: tasks labelled cloture-demo were created by Cloture in Jira"}
+            </p>
+          </div>
         </div>
       </header>
 
       <main aria-busy={props.busyKey !== null}>
         <div className="notice-slot" aria-live="polite" aria-atomic="true">
-          {notice && <p className={`notice ${notice.tone}${noticeOnSheet ? ' visually-hidden' : ''}`}>{notice.text}</p>}
+          {notice && (
+            <p
+              className={`notice ${notice.tone}${noticeOnSheet ? " visually-hidden" : ""}`}
+            >
+              {notice.text}
+            </p>
+          )}
         </div>
 
-        <section className={`panel${waiting.length === 0 ? ' quiet' : ''}`} aria-labelledby="waiting-h">
+        <section
+          className={`panel${waiting.length === 0 ? " quiet" : ""}`}
+          aria-labelledby="waiting-h"
+        >
           <h2 id="waiting-h">Waiting for your sign-off</h2>
           {waiting.length === 0 ? (
-            <p>Nothing is waiting for you. Tasks you prepared need someone else.</p>
+            <p>
+              Nothing is waiting for you. Tasks you prepared need someone else.
+            </p>
           ) : (
             <ul>
               {waiting.map((t) => (
@@ -159,18 +266,18 @@ export function Close(props: Props) {
                     <KeyLink k={t.key} />
                     <strong>{t.summary}</strong>
                     <span>
-                      Prepared by {nameOf(t.prepared?.accountId ?? '')}
-                      {t.onCriticalPath && ' · on the critical path'}
+                      Prepared by {nameOf(t.prepared?.accountId ?? "")}
+                      {t.onCriticalPath && " · on the critical path"}
                     </span>
                   </div>
                   <button
                     type="button"
-                    className={`btn${t.id === close.frontId ? ' primary' : ''}`}
+                    className={`btn${t.id === close.frontId ? " primary" : ""}`}
                     disabled={props.busyKey !== null}
                     aria-label={`Sign off ${t.key}`}
-                    onClick={() => props.onAct('signOff', t.key)}
+                    onClick={() => props.onAct("signOff", t.key)}
                   >
-                    {props.busyKey === t.key ? 'Signing…' : 'Sign off'}
+                    {props.busyKey === t.key ? "Signing…" : "Sign off"}
                   </button>
                 </li>
               ))}
@@ -185,7 +292,8 @@ export function Close(props: Props) {
           </div>
           <table>
             <caption className="visually-hidden">
-              Close tasks for {monthYear(close.periodEnd)}, with the workday each is due and its sign-off
+              Close tasks for {monthYear(close.periodEnd)}, with the workday
+              each is due and its sign-off
             </caption>
             <thead>
               <tr>
@@ -194,8 +302,10 @@ export function Close(props: Props) {
                   <th
                     key={d.workday}
                     scope="col"
-                    className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}
-                    aria-current={d.workday === close.todayWorkday ? 'date' : undefined}
+                    className={`d${d.workday === close.todayWorkday ? " today" : ""}`}
+                    aria-current={
+                      d.workday === close.todayWorkday ? "date" : undefined
+                    }
                   >
                     <span>{workdayName(d.workday)}</span>
                     <small>{shortDate(d.date)}</small>
@@ -209,19 +319,29 @@ export function Close(props: Props) {
                 <tr key={t.id}>
                   <th scope="row" className="t">
                     <KeyLink k={t.key} />
-                    <span className="title">{t.summary}</span>
+                    <span className="title">{keepDashes(t.summary)}</span>
                     {t.entity && <span className="e">{t.entity}</span>}
-                    {isOverdue(t, close.todayWorkday) && <span className="late">overdue</span>}
+                    {isOverdue(t, close.todayWorkday) && (
+                      <span className="late">overdue</span>
+                    )}
                   </th>
                   {close.days.map((d) => (
-                    <td key={d.workday} className={`d${d.workday === close.todayWorkday ? ' today' : ''}`}>
-                      {spanAt(t, d.workday, close) && <i className="span" aria-hidden="true" />}
+                    <td
+                      key={d.workday}
+                      className={`d${d.workday === close.todayWorkday ? " today" : ""}`}
+                    >
+                      {spanAt(t, d.workday, close) && (
+                        <i className="span" aria-hidden="true" />
+                      )}
                       {t.workday === d.workday && (
                         <>
-                          <b className={`mk ${t.state}${t.onCriticalPath ? ' crit' : ''}`} aria-hidden="true" />
+                          <b
+                            className={`mk ${t.state}${t.onCriticalPath ? " crit" : ""}`}
+                            aria-hidden="true"
+                          />
                           <span className="visually-hidden">
                             Due {workdayName(d.workday)}
-                            {t.onCriticalPath ? ', critical path' : ''}
+                            {t.onCriticalPath ? ", critical path" : ""}
                           </span>
                         </>
                       )}
@@ -241,8 +361,27 @@ export function Close(props: Props) {
             <h2 id="days-h">The close by workday</h2>
             <Legend />
           </div>
-          {groupByDay(close).map(({ id, wd, date, tasks, today }) => (
-            <section className={`day${today ? ' today' : ''}`} key={id} aria-labelledby={`day-${id}`}>
+          {jump && (
+            <button
+              type="button"
+              className="btn small jump"
+              onClick={() =>
+                document
+                  .getElementById(`day-${jump.id}`)
+                  ?.scrollIntoView({ block: "start" })
+              }
+            >
+              {jump.today
+                ? `Go to today, ${jump.wd}`
+                : `Go to the next due day, ${jump.wd}`}
+            </button>
+          )}
+          {groups.map(({ id, wd, date, tasks, today }) => (
+            <section
+              className={`day${today ? " today" : ""}`}
+              key={id}
+              aria-labelledby={`day-${id}`}
+            >
               <h3 id={`day-${id}`}>
                 {wd ? <span className="wdn">{wd}</span> : null}
                 {date}
@@ -254,9 +393,13 @@ export function Close(props: Props) {
                     <div className="mt">
                       <KeyLink k={t.key} />
                       {t.entity && <span className="e">{t.entity}</span>}
-                      {t.onCriticalPath && <span className="crittag">critical path</span>}
-                      {isOverdue(t, close.todayWorkday) && <span className="late">overdue</span>}
-                      <span className="title">{t.summary}</span>
+                      {t.onCriticalPath && (
+                        <span className="crittag">critical path</span>
+                      )}
+                      {isOverdue(t, close.todayWorkday) && (
+                        <span className="late">overdue</span>
+                      )}
+                      <span className="title">{keepDashes(t.summary)}</span>
                     </div>
                     <SignOffCell task={t} {...props} nameOf={nameOf} />
                   </li>
@@ -272,34 +415,50 @@ export function Close(props: Props) {
 
 export function nodeStatus(
   t: TaskView,
-  o: { refused: boolean; mine: boolean; preparer: string; nameOf: (id: string) => string; justRefused: boolean },
+  o: {
+    refused: boolean;
+    mine: boolean;
+    preparer: string;
+    nameOf: (id: string) => string;
+    justRefused: boolean;
+  },
 ): string {
   if (o.refused) {
-    const who = o.mine ? 'you' : o.preparer;
-    const tried = o.justRefused ? 'just tried to sign it off' : `tried to sign it off ${times(Math.max(1, t.refusals))}`;
+    const who = o.mine ? "you" : o.preparer;
+    const tried = o.justRefused
+      ? "just tried to sign it off"
+      : `tried to sign it off ${times(Math.max(1, t.refusals))}`;
     return `Refused: ${who} prepared it and ${tried}. Anyone else can sign it off.`;
   }
-  if (t.state === 'signed-off' && t.signedOff) return `Signed off by ${o.nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`;
-  if (t.state === 'awaiting-signoff') {
-    return o.mine ? 'You prepared this, so someone else has to sign it off.' : `Prepared by ${o.preparer}. Anyone but ${o.preparer} can sign it off.`;
+  if (t.state === "signed-off" && t.signedOff)
+    return `Signed off by ${o.nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`;
+  if (t.state === "awaiting-signoff") {
+    return o.mine
+      ? "You prepared this, so someone else has to sign it off."
+      : `Prepared by ${o.preparer}. Anyone but ${o.preparer} can sign it off.`;
   }
-  if (t.state === 'ready') return 'Ready to prepare now';
+  if (t.state === "ready") return "Ready to prepare now";
   return `Waits on ${keyList(t.openBlockers)}`;
 }
 
-export function FrontActions({ task, mine, busyKey, onAct }: Props & { task: TaskView; mine: boolean }) {
+export function FrontActions({
+  task,
+  mine,
+  busyKey,
+  onAct,
+}: Props & { task: TaskView; mine: boolean }) {
   const busy = busyKey !== null;
-  if (task.state === 'awaiting-signoff') {
+  if (task.state === "awaiting-signoff") {
     return (
       <div className="actions">
         <button
           type="button"
-          className={`btn ${mine ? 'secondary' : 'primary'}`}
+          className={`btn ${mine ? "secondary" : "primary"}`}
           disabled={busy}
           aria-describedby={mine ? `why-${task.id}` : undefined}
-          onClick={() => onAct('signOff', task.key)}
+          onClick={() => onAct("signOff", task.key)}
         >
-          {busyKey === task.key ? 'Signing…' : `Sign off ${task.key}`}
+          {busyKey === task.key ? "Signing…" : `Sign off ${task.key}`}
         </button>
         {mine && (
           <span className="why" id={`why-${task.id}`}>
@@ -309,11 +468,16 @@ export function FrontActions({ task, mine, busyKey, onAct }: Props & { task: Tas
       </div>
     );
   }
-  if (task.state === 'ready') {
+  if (task.state === "ready") {
     return (
       <div className="actions">
-        <button type="button" className="btn primary" disabled={busy} onClick={() => onAct('prepare', task.key)}>
-          {busyKey === task.key ? 'Saving…' : `Mark ${task.key} prepared`}
+        <button
+          type="button"
+          className="btn primary"
+          disabled={busy}
+          onClick={() => onAct("prepare", task.key)}
+        >
+          {busyKey === task.key ? "Saving…" : `Mark ${task.key} prepared`}
         </button>
       </div>
     );
@@ -321,14 +485,24 @@ export function FrontActions({ task, mine, busyKey, onAct }: Props & { task: Tas
   return null;
 }
 
-function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey, refusedKey }: Named & { task: TaskView }) {
-  const preparer = t.prepared ? nameOf(t.prepared.accountId) : '';
-  const canSign = t.state === 'awaiting-signoff' && t.prepared?.accountId !== viewer;
-  const refused = t.state === 'awaiting-signoff' && (t.refusals > 0 || refusedKey === t.key);
+function SignOffCell({
+  task: t,
+  nameOf,
+  viewer,
+  busyKey,
+  onAct,
+  landKey,
+  refusedKey,
+}: Named & { task: TaskView }) {
+  const preparer = t.prepared ? nameOf(t.prepared.accountId) : "";
+  const canSign =
+    t.state === "awaiting-signoff" && t.prepared?.accountId !== viewer;
+  const refused =
+    t.state === "awaiting-signoff" && (t.refusals > 0 || refusedKey === t.key);
   return (
     <div className="so">
-      {t.state === 'signed-off' && t.signedOff ? (
-        <span className={`sealbox-sm${landKey === t.key ? ' land' : ''}`}>
+      {t.state === "signed-off" && t.signedOff ? (
+        <span className={`sealbox-sm${landKey === t.key ? " land" : ""}`}>
           <Seal
             state="signed"
             initials={initialsOf(nameOf(t.signedOff.accountId))}
@@ -337,38 +511,55 @@ function SignOffCell({ task: t, nameOf, viewer, busyKey, onAct, landKey, refused
           />
         </span>
       ) : refused ? (
-        <Seal state="refused" initials={initialsOf(preparer)} label={`Refused: ${preparer} prepared this task and tried to sign it off`} />
-      ) : t.state === 'awaiting-signoff' ? (
-        <Seal state="empty" label="Awaiting sign-off" />
+        <Seal
+          state="refused"
+          initials={initialsOf(preparer)}
+          label={`Refused: ${preparer} prepared this task and tried to sign it off`}
+        />
+      ) : t.state === "awaiting-signoff" ? (
+        <span className="blank-sm" role="img" aria-label="Awaiting sign-off" />
       ) : null}
       <div className="sotext">
         {t.prepared ? (
           <span className="att">
-            Prepared by <b>{preparer}</b> · {stampTime(t.prepared.at)}
+            Prepared by <b>{preparer}</b> ·{" "}
+            <time dateTime={t.prepared.at} title={stampTime(t.prepared.at)}>
+              {stampDay(t.prepared.at)}
+            </time>
           </span>
         ) : (
           <span className="att">Not prepared</span>
         )}
         <span className={`state ${t.state}`}>
-          {t.state === 'signed-off' && t.signedOff
+          {t.state === "signed-off" && t.signedOff
             ? `Signed off by ${nameOf(t.signedOff.accountId)} · ${stampTime(t.signedOff.at)}`
-            : t.state === 'awaiting-signoff'
-              ? `Needs a sign-off from anyone but ${preparer}`
-              : t.state === 'blocked'
+            : t.state === "awaiting-signoff"
+              ? `Awaiting sign-off · anyone but ${preparer}`
+              : t.state === "blocked"
                 ? `Blocked by ${keyList(t.openBlockers)}`
-                : 'Ready to prepare'}
+                : "Ready to prepare"}
         </span>
-        {t.refusals > 0 && t.state !== 'signed-off' && <span className="refusals">Self sign-off refused {times(t.refusals)}</span>}
-        {(canSign || t.state === 'ready') && (
+        {t.refusals > 0 && t.state !== "signed-off" && (
+          <span className="refusals">
+            Self sign-off refused {times(t.refusals)}
+          </span>
+        )}
+        {(canSign || t.state === "ready") && (
           <span className="rowact">
             <button
               type="button"
               className="btn small"
               disabled={busyKey !== null}
-              aria-label={canSign ? `Sign off ${t.key}` : `Mark ${t.key} prepared`}
-              onClick={() => onAct(canSign ? 'signOff' : 'prepare', t.key)}
+              aria-label={
+                canSign ? `Sign off ${t.key}` : `Mark ${t.key} prepared`
+              }
+              onClick={() => onAct(canSign ? "signOff" : "prepare", t.key)}
             >
-              {busyKey === t.key ? 'Saving…' : canSign ? 'Sign off' : 'Mark prepared'}
+              {busyKey === t.key
+                ? "Saving…"
+                : canSign
+                  ? "Sign off"
+                  : "Mark prepared"}
             </button>
           </span>
         )}
@@ -414,13 +605,25 @@ function spanAt(t: TaskView, workday: number, close: CloseView): boolean {
 }
 
 function groupByDay(close: CloseView) {
-  const groups = new Map<string, { id: string; wd: string | null; date: string; tasks: TaskView[]; today: boolean }>();
+  const groups = new Map<
+    string,
+    {
+      id: string;
+      wd: string | null;
+      date: string;
+      tasks: TaskView[];
+      today: boolean;
+    }
+  >();
   for (const t of close.tasks) {
-    const id = t.workday === null ? 'none' : String(t.workday);
+    const id = t.workday === null ? "none" : String(t.workday);
     const g = groups.get(id) ?? {
       id,
       wd: t.workday === null ? null : workdayName(t.workday),
-      date: t.dueDate && t.workday !== null ? weekdayDate(t.dueDate) : 'No due date',
+      date:
+        t.dueDate && t.workday !== null
+          ? weekdayDate(t.dueDate)
+          : "No due date",
       tasks: [],
       today: t.workday === close.todayWorkday,
     };
