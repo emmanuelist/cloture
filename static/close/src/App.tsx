@@ -247,16 +247,19 @@ export function App() {
       linkingSample={linkingSample}
       onLinkSample={() => {
         setLinkingSample(true);
-        // The seeder finds the sample tasks already there and adds only the missing links.
+        // One call for both offers: with no sample tasks it creates the sample close; with an
+        // unlinked one it finds the tasks already there and adds only the missing links.
         void call<SeedResult>('seedSampleClose')
           .then((res) =>
             setNotice(
-              res.ok
-                ? { tone: 'ok', text: `Linked ${res.links} dependencies between the sample tasks.${res.notes.length ? ' ' + res.notes.join(' ') : ''}` }
-                : { tone: 'info', text: res.message },
+              !res.ok
+                ? { tone: 'info', text: res.message }
+                : res.created.length > 0
+                  ? { tone: 'ok', text: `Sample close added: ${res.created.length} tasks in Jira, labelled cloture-demo.${res.notes.length ? ' ' + res.notes.join(' ') : ''}` }
+                  : { tone: 'ok', text: `Linked ${res.links} dependencies between the sample tasks.${res.notes.length ? ' ' + res.notes.join(' ') : ''}` },
             ),
           )
-          .catch((err: unknown) => setNotice({ tone: 'info', text: `Couldn’t link the sample tasks: ${errorText(err)}` }))
+          .catch((err: unknown) => setNotice({ tone: 'info', text: `Couldn’t add the sample close: ${errorText(err)}` }))
           .finally(() => {
             setLinkingSample(false);
             void refresh();

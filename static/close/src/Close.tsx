@@ -114,7 +114,7 @@ interface Props {
   stale: boolean;
   onAct: Act;
   onChangeProject: () => void;
-  /** Finish an interrupted sample-close setup: add the dependencies it didn't link. */
+  /** Add the sample close, or finish an interrupted setup by adding the links it missed. */
   onLinkSample: () => void;
   linkingSample: boolean;
 }
@@ -304,6 +304,14 @@ export function Close(props: Props) {
               {anySample &&
                 " · sample close: tasks labelled cloture-demo were created by Cloture in Jira"}
             </p>
+            {!anySample && (
+              <p className="read">
+                Trying Cloture out? Add a sample close: 13 tasks labelled cloture-demo, created in {project.key} beside your own.{" "}
+                <button type="button" className="linkbtn" disabled={props.linkingSample} onClick={props.onLinkSample}>
+                  {props.linkingSample ? "Adding 13 tasks to Jira…" : "Add the sample close"}
+                </button>
+              </p>
+            )}
             {unlinkedSample && (
               <p className="read">
                 The sample close is missing its dependencies, so no task waits on another.{" "}
