@@ -16,7 +16,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 1. Purpose and structure
 
-*Why: a judge or user who can't tell what a screen is for leaves.*
+*Why: a user who can't tell what a screen is for leaves.*
 
 - **Every screen has one primary objective,** and one primary action, which is visually obvious. Secondary actions are reachable but never compete with it.
 - **Related information is grouped,** and navigation follows the product's structure, kept shallow.
@@ -55,7 +55,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 5. Accessibility
 
-*Why: an interface people can't operate isn't finished, and judges notice broken keyboard flow and unreadable text.*
+*Why: an interface people can't operate isn't finished, and people notice broken keyboard flow and unreadable text.*
 
 - **Contrast meets WCAG 2.2 AA:** 4.5:1 for normal text, 3:1 for large text (24 px, or about 18.7 px bold), and 3:1 for essential non-text elements: borders that identify a control, state icons, focus rings. Decorative dividers are exempt.
 - **Colour is never the only signal.** A state carries a word or an icon as well (REFUSED, PAID, HELD).
@@ -69,7 +69,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 6. Identity
 
-*Why: a responsive, accessible interface can still look like every other entry. Identity is what a judge remembers.*
+*Why: a responsive, accessible interface can still look like every other product. Identity is what people remember.*
 
 - **Set the direction before building screens:** the product's world, type, palette and material, chosen for this product ([interface.md](interface.md) covers how).
 - **Draw the signature component in its domain's notation,** never as a generic card.
@@ -112,7 +112,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 8. Colour
 
-*Why: near-white with one blue or purple accent is the generated default. A palette drawn from the product's world is identity a judge sees before reading a word. Underneath, semantic tokens keep meaning consistent.*
+*Why: near-white with one blue or purple accent is the generated default. A palette drawn from the product's world is identity people see before reading a word. Underneath, semantic tokens keep meaning consistent.*
 
 **Direction: a palette from the product's world.**
 
@@ -141,7 +141,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 10. Components and states
 
-*Why: the happy path is a fraction of what users and judges see.*
+*Why: the happy path is a fraction of what users see.*
 
 - **Every interactive component defines its states:** default, hover, focus-visible, active, disabled, and loading where it fetches.
 - **Every data view defines its states:** first visit or empty, loading (shaped like the content), error with a way out, stale data labelled with when it was read, long content, and a large number.
@@ -192,7 +192,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 15. Performance
 
-*Why: a beautiful page that loads slowly shows a blank screen to a judge on cellular.*
+*Why: a beautiful page that loads slowly shows a blank screen to someone on cellular.*
 
 - **The first screen is server-rendered and complete,** with the signature component's last state in the HTML.
 - **Hold the Core Web Vitals budgets:** LCP 2.5 s or less, CLS 0.1 or less, INP 200 ms or less, on first load and after hydration. A PageSpeed Insights mobile score of 90 is the target, not a pass mark: it moves with test conditions.
@@ -201,7 +201,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 ### 16. Internationalisation
 
-*Why: hardcoded formats break the moment a user or judge isn't in your locale.*
+*Why: hardcoded formats break the moment a user isn't in your locale.*
 
 - **Format numbers, currencies, dates and times with `Intl`,** never by hand, and state time zones where timing matters.
 - **Layouts survive longer text:** nothing depends on a word's exact width.
@@ -226,4 +226,4 @@ playwright-cli -s=check resize 1440 900 && playwright-cli -s=check screenshot --
 playwright-cli -s=check close
 ```
 
-Then run the hackathon skill's `ui-audit.mjs` on the deployed URL. It enforces sections 5, 7, 12, 13 and 15 at 320, 375, 768 and 1440 px.
+Then run an automated UI audit on the deployed URL that checks sections 5, 7, 12, 13 and 15 at 320, 375, 768 and 1440 px.

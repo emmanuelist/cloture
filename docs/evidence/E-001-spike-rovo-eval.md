@@ -4,7 +4,7 @@
 
 ## Setup facts
 - Forge CLI 16.0.0 (run via the local Forge CLI wrapper on Node 24.23.0; `forge` on PATH is Foundry).
-- Dev site provisioned, expires 2027-03-06 (after judging ends 2027-02-03).
+- Dev site provisioned, expires 2027-03-06 .
 - Developer Space "Emmanuel Paul" created by user; **deploy + install worked with no payment method on file.**
 - Deploy reported: "eligible for the Runs on Atlassian program".
 - Jira ships a built-in **"Financial close" space template** (Space templates → Finance). Project CLOSE created from it, company-managed.

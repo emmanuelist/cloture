@@ -8,7 +8,7 @@ touching an integration. Site names and account details are in internal/ (not pu
 |---|---|---|---|---|---|
 | Forge | Atlassian app platform | runtime `nodejs24.x`, arm64, 256 MB | — | developer.atlassian.com/console | spike deploys 2026-12-06 |
 | Dev site | Jira + Confluence + JSM + Rovo Enterprise, provisioned by `forge site provision` | see internal/ | — | — | used all spike runs; expires 2027-03-06 |
-| Judge-like test site | brand-new Jira **Free**, one team-managed project (3 statuses), **no Rovo** | see internal/ | — | — | E-003 |
+| Clean test site | brand-new Jira **Free**, one team-managed project (3 statuses), **no Rovo** | see internal/ | — | — | E-003 |
 
 ## SDKs and APIs
 | Package / API | Pinned version | Calls we use | Verified in |

@@ -1,7 +1,7 @@
 > Captured 2026-12-06 from the feasibility spike (throwaway app `closeroom-spike`, not Cloture). Site names removed.
 
 # Clean-site install test (2026-12-06 14:19–14:31 UTC, production env, public install link)
-Site: <fresh Jira Free site>, a brand-new **Jira Free** site. Only project: "Judge test" (key **KAN**, team-managed, statuses To Do / In Progress / Done). No CLOSE project.
+Site: <fresh Jira Free site>, a brand-new **Jira Free** site. Only project: a test project (key **KAN**, team-managed, statuses To Do / In Progress / Done). No CLOSE project.
 
 | Step | Result |
 |---|---|
@@ -19,5 +19,5 @@ Site: <fresh Jira Free site>, a brand-new **Jira Free** site. Only project: "Jud
 1. **Never assume a project exists.** First run needs a setup step: pick an existing project, or create a "Month-end close" project for the user (needs an admin-scoped permission; check which scope). The agent's default project must come from that saved setting, not a hard-coded `CLOSE`.
 2. **Honest empty and error states.** "No close set up yet" ≠ "Every task is done". Errors become plain sentences with a next step, never raw JSON.
 3. **Seeding must refresh the view** and should report progress (it takes about a minute).
-4. **Rovo is not on every site.** The judge environment is [unknown]. Codegeist's own dev sites ship Rovo Enterprise, so judges probably have it, but the page UI must carry the core flow on its own (blockers, critical path, approve with the segregation-of-duties refusal), and the Rovo agent adds to it. Install instructions must say "needs a site with Rovo for the agent; everything else works without".
+4. **Rovo is not on every site.** An installer's site may not have it, so the page UI must carry the core flow on its own (blockers, critical path, approve with the segregation-of-duties refusal), and the Rovo agent adds to it. Install instructions must say "needs a site with Rovo for the agent; everything else works without".
 5. Workflows vary: KAN has only To Do / In Progress / Done, with no review status. Approval can't rely on a named "In Review" status; prepared/reviewed/approved state should live in the app (entity properties), with the Jira transition optional.

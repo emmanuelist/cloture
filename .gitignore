@@ -1,4 +1,4 @@
-# strategy, research, prior spike, separate repos, tool scratch
+# private notes, prior spike, separate repos, tool scratch
 internal/
 spike/
 legal/
@@ -14,3 +14,13 @@ dist/
 static/*/build/
 coverage/
 .DS_Store
+
+# Working notes for the build process and its tools: kept locally, not published
+CLAUDE.md
+.claude/
+.impeccable/
+PRODUCT.md
+docs/PLAN.md
+docs/STATE.md
+docs/RUNOFSHOW.md
+docs/VIDEO.md
