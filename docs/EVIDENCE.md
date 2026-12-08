@@ -5,12 +5,12 @@ against live state before anything is published.
 ## Claims
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
-| C-1 | Month-end close in Jira, where nobody signs off their own work. | README h3, repo description, form, video close (planned) | — | unverified | — |
-| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, video (planned) | plain Jira: E-006; page: E-008; Rovo: E-012 (refusal live) | unverified (refused on all 3 surfaces; allowed second sign-off on page and Rovo; C-1 wording check pending) | 2026-12-07 |
-| C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form (planned) | E-013 (10/10, 0 invented tasks, one live close) | verified on the dev site, v3.18.0 | 2026-12-07 |
-| C-4 | A move to Done in plain Jira without a sign-off is moved back: 12 of 12, median ≈ 2.8 s, slowest 7.2 s, one comment each, no loop | README proof table, Limits | E-006; loop guard unit-tested (E-022) | verified (captured 2026-12-06 on v3.2.0; re-run on the final build before publishing) | 2026-12-07 |
-| C-5 | It works on a Jira Free site with no Rovo; the agent isn't offered there | README proof table, Limits | E-014 | verified on v3.20.0; re-check on the final build | 2026-12-07 |
-| C-6 | The tests need no keys and no configuration: `npm ci && npm test`, 100 tests | README | E-022 (fresh clone, empty environment) | verified at a9e8e5c (94); 100 after this commit, re-run from a fresh clone before publishing | 2026-12-07 |
+| C-1 | Month-end close in Jira, where nobody signs off their own work. | README h3, repo description, form, video close | C-2 (the rule holds on all three surfaces); the close page, calendar and stamps: E-008, E-026 | verified (scope: tasks finished through Cloture, Rovo or a plain-Jira move to Done) | 2026-12-08 |
+| C-2 | The preparer can't sign off: in Cloture, through Rovo, or in plain Jira. | README, form, video | page: E-008, E-026 (fresh site); Rovo: E-012, E-025; plain Jira: E-006, E-026 (moved back after the fact, stated in Limits) | verified | 2026-12-08 |
+| C-3 | The Rovo agent's blocker answers come from the computed close, with no invented tasks. | README, form | E-013 (10/10, 0 invented tasks, one live close) | verified on v3.18.0; README says "measured on an earlier build" | 2026-12-08 |
+| C-4 | A move to Done in plain Jira without a sign-off is moved back: fresh site 6 of 6, median 2.6 s, slowest 4.7 s; dev site 6 of 6, median 4.5 s, slowest 7.6 s; earlier 12 of 12; one comment each, no loop | README proof table, Limits | E-026 (v3.47.0/v3.48.0), E-006; loop guard unit-tested (E-022) | verified | 2026-12-08 |
+| C-5 | It works on a Jira Free site with no Rovo; the agent isn't offered there | README proof table, Limits | E-014; re-checked on v3.48.0 (page loads its close, no Rovo in the header) | verified | 2026-12-08 |
+| C-6 | The tests need no keys and no configuration: `npm ci && npm test`, 104 tests | README | fresh clone of ad9d024, empty environment (`env -i`): 104/104 | verified | 2026-12-08 |
 | C-7 | Every value on the page is read from Jira or the sign-off ledger; the sample close is real Jira work items labelled `cloture-demo`, and the page says so | README | AGENTS rule 1; E-008 (seeded data read back); page footer text in `static/close/src/Close.tsx` | verified in code and on the dev site | 2026-12-07 |
 | C-8 | On a default Jira workflow, nothing stops the person who did the work from moving it to Done | film 0:00 (planned) | E-006: 12/12 moves to Done went through on default workflows (company- and team-managed) before Cloture moved them back | verified for default workflows; no claim about configured workflow conditions (Atlassian's pages on them returned 404, 2026-12-07) | 2026-12-07 |
 | C-9 | The preparer's page updates on its own when someone else signs off, without a reload | video 2:45 (planned) | E-019 (v3.42.0), E-025 (v3.47.0) | verified on the recorded build v3.47.0 | 2026-12-07 |
@@ -18,6 +18,8 @@ against live state before anything is published.
 | C-11 | The agent's answer names what is waiting for sign-off and what it frees | film 2:15 (planned) | E-024 (v3.44.0), E-025 (v3.47.0) | verified on the recorded build v3.47.0 | 2026-12-07 |
 | C-12 | Through Rovo, a sign-off is refused while a blocker is open | film 2:45 (planned) | E-012 (MEC-8, v3.18.0), E-025 (NOV-8, v3.47.0) | verified on the recorded build v3.47.0 | 2026-12-07 |
 | C-13 | Atlassian's month-end close template for Jira lists a board, list, calendar, workflows and automations, and no sign-off step | README/form background (not in film) | atlassian.com/software/jira/templates/month-end-close, read 2026-12-07 | verified | 2026-12-07 |
+| C-14 | The task's Jira History shows both changes: the preparer's move to Done and Cloture's move back | README setup, form, film (History shot) | E-025 shot 10 (NOV-5), E-026 (KAN-8 changelog) | verified | 2026-12-08 |
+| C-15 | On the board, Jira moved the task back 7.0 s after the drop and the board showed it at 7.8 s | film (stopwatch) | E-025 events.json | verified on the recorded take, v3.47.0 | 2026-12-07 |
 
 ## Proofs
 Proofs E-001…E-004 come from the feasibility spike (a throwaway app, not Cloture). They prove the

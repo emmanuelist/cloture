@@ -3,11 +3,9 @@
 ### Month-end close in Jira, where nobody signs off their own work.
 
 [![CI](https://github.com/emmanuelist/cloture/actions/workflows/ci.yml/badge.svg)](https://github.com/emmanuelist/cloture/actions/workflows/ci.yml)
-· 100 unit tests · MIT · Forge (`nodejs24.x`) · Custom UI (React 19) · Rovo agent
+· 104 unit tests · MIT · Forge (`nodejs24.x`) · Custom UI (React 19) · Rovo agent
 
-**Install:** _install link added at submission_ · **Demo video:** _added at submission_ · **Setup:** [below](#try-it-on-your-own-jira-site)
-
-<!-- Cover image: added after the demo close is reset (PLAN, M4). -->
+**[Install on your Jira site](https://developer.atlassian.com/console/install/cdcc1651-a49d-4b0e-bce0-ce97bf5926bf?signature=AYABeGTwr7GNgU9e%2BGK6tlfK8gkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBBKB3gVOzk3KP4YLEGWG81AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEgO79FI6d3sfJgxuAIBEIA7xbt1QFZQ5Z6i9UlROiNXkAzh%2Bw9LSNmaFrakhg8iJAVE2Nhm1NxPpz8TN2Zn5Itnmg99vSeXPNn6tLsAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGJ%2BqfTaIGyvxitdTsej%2Bp1AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqzrFM7uw4nk7iKWXAgEQgDufFjLRWbEV1f09vh3KntRGS%2F8UG56bj2oLyEn1RKickZCNz%2B4uf%2Bo10IiQ9w%2Bv1ljvLIK55QJt8A7YaAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWa%2BXAyAGy1URrLn3mOPBEwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwYnHAsXcUVjxIV3P4CARCAO1KrYUiWZCtCS4nTCD3Sd3jx14X%2FdVrnY8omeL0tZ8Fs8sMtvCVc86nywpDVWXY5hFiuwiosrrNNrWleAgAAAAAMAAAQAAAAAAAAAAAAAAAAAO6sFNWKnBUx97x1UUS4E%2BX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ3ehF7wQM5B4KsQelGT5knf3uRCKu%2FJt5dqooMtZKuABLz1hh2iGiPHRLrg4mO0JSIYtJqFa3bpGS8f2WOgvoa160%3D&product=jira)** · **[Demo video (2:48)](https://youtu.be/UPyZilN6RgA)** · **Setup:** [below](#try-it-on-your-own-jira-site)
 
 A month-end close is a few dozen tasks across the first workdays of the month: reconcile the
 bank, match intercompany, revalue FX, consolidate. Each one is done by one person and checked by
@@ -30,9 +28,9 @@ says so.
 |---|---|---|
 | The preparer can't sign off on the page | Live on the deployed app: the preparer's sign-off was refused and recorded; a second account then signed the task off and it stayed Done | [E-008](docs/evidence/E-008-live-page/) |
 | The preparer can't sign off through Rovo | Live: after Rovo's review card, the action refused it; Jira read back unchanged (0 status changes). A second account's sign-off through Rovo moved it to Done, once, with no revert | [E-012](docs/evidence/E-012-rovo-signoff/) |
-| A move to Done in plain Jira without a sign-off is moved back | 12 of 12 moves reverted, on a company-managed and a team-managed project; median ≈ 2.8 s, slowest 7.2 s; one explanatory comment each; no revert loop | [E-006](docs/evidence/E-006-trigger-revert-latency.md) |
-| The Rovo agent answers from the computed close, not from guesswork | 10 close questions on a live close, each checked by hand against the page: 10 of 10 correct, 0 invented tasks, 8–11 s | [E-013](docs/evidence/E-013-rovo-eval.md) |
-| It works on a Jira Free site with no Rovo | The page loads its own close on a team-managed project; the agent simply isn't offered there | [E-014](docs/evidence/E-014-free-site-v320/) |
+| A move to Done in plain Jira without a sign-off is moved back | On a Jira site created on 8 Dec that had never had Cloture: 6 of 6 moves reverted, median 2.6 s, slowest 4.7 s, one explanatory comment each, still reverted 4 s later. On the dev site the same day: 6 of 6, median 4.5 s, slowest 7.6 s. Earlier: 12 of 12 on a company-managed and a team-managed project. No revert loop | [E-026](docs/evidence/E-026-clean-site/), [E-006](docs/evidence/E-006-trigger-revert-latency.md) |
+| The Rovo agent answers from the computed close, not from guesswork | 10 close questions on a live close, each checked by hand against the page: 10 of 10 correct, 0 invented tasks, 8–11 s (measured on an earlier build, v3.18.0) | [E-013](docs/evidence/E-013-rovo-eval.md) |
+| It works on a Jira Free site with no Rovo | The page loads its own close on a team-managed project (re-checked on v3.48.0, 8 Dec); the agent simply isn't offered there | [E-014](docs/evidence/E-014-free-site-v320/) |
 
 Every public sentence here has a row in the [claims table](docs/EVIDENCE.md), and decisions are
 logged in [DECISIONS](docs/DECISIONS.md).
@@ -41,7 +39,7 @@ logged in [DECISIONS](docs/DECISIONS.md).
 
 On your own Jira site, after installing:
 
-1. Open **Apps → Cloture**, choose a project, and set up the sample close.
+1. Open **Apps → Cloture**, choose a project, and click **Add the sample close**.
 2. Mark a task prepared, then try to sign it off yourself. The page refuses, and says why.
 3. In the ordinary Jira board, drag a task that hasn't been signed off to Done. Within seconds it
    moves back, with a comment from Cloture explaining the rule.
@@ -53,12 +51,30 @@ The tests need no keys and no configuration:
 ```bash
 git clone https://github.com/emmanuelist/cloture && cd cloture
 npm ci
-npm test        # 100 tests
+npm test        # 104 tests
 ```
 
 ## Try it on your own Jira site
 
-_Setup steps are written against the final build and added with the install link._
+Checked on a Jira site created on 8 December that had never had Cloture ([E-026](docs/evidence/E-026-clean-site/)).
+You need to be an admin of the Jira site. A second account on the site lets you try the sign-off that is allowed.
+Rovo is optional.
+
+1. Open the [installation link](https://developer.atlassian.com/console/install/cdcc1651-a49d-4b0e-bce0-ce97bf5926bf?signature=AYABeGTwr7GNgU9e%2BGK6tlfK8gkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBBKB3gVOzk3KP4YLEGWG81AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEgO79FI6d3sfJgxuAIBEIA7xbt1QFZQ5Z6i9UlROiNXkAzh%2Bw9LSNmaFrakhg8iJAVE2Nhm1NxPpz8TN2Zn5Itnmg99vSeXPNn6tLsAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGJ%2BqfTaIGyvxitdTsej%2Bp1AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqzrFM7uw4nk7iKWXAgEQgDufFjLRWbEV1f09vh3KntRGS%2F8UG56bj2oLyEn1RKickZCNz%2B4uf%2Bo10IiQ9w%2Bv1ljvLIK55QJt8A7YaAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWa%2BXAyAGy1URrLn3mOPBEwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwYnHAsXcUVjxIV3P4CARCAO1KrYUiWZCtCS4nTCD3Sd3jx14X%2FdVrnY8omeL0tZ8Fs8sMtvCVc86nywpDVWXY5hFiuwiosrrNNrWleAgAAAAAMAAAQAAAAAAAAAAAAAAAAAO6sFNWKnBUx97x1UUS4E%2BX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ3ehF7wQM5B4KsQelGT5knf3uRCKu%2FJt5dqooMtZKuABLz1hh2iGiPHRLrg4mO0JSIYtJqFa3bpGS8f2WOgvoa160%3D&product=jira), click **Get app**, choose your site and click **Install** (about a minute).
+2. In Jira's left sidebar, open **Apps → Cloture**.
+3. Type the key of a project you administer (the code in front of each work item number, like `KAN`) and click
+   **Use this project**.
+4. Click **Add the sample close**. In about 15 seconds Cloture creates 13 real work items labelled
+   `cloture-demo`, linked with *blocks*, next to any tasks already in the project.
+5. On the first task on the critical path, click **Mark … prepared**, then **Try to sign off**. Cloture refuses: you
+   prepared it.
+6. Open that task in Jira and move it to **Done**. Within a few seconds Cloture moves it back and comments; the
+   task's **History** shows both changes.
+7. With Rovo: open Rovo chat, choose the **Cloture** agent and ask it to sign off the task. After the confirmation
+   card, the action is refused for the preparer.
+8. As a second account, open **Apps → Cloture** and sign the task off. Jira moves it to Done and it stays. The first
+   account's open page shows the new stamp without a reload.
+9. To remove the sample, delete the work items labelled `cloture-demo`.
 
 ## How it works
 
@@ -87,7 +103,7 @@ flowchart LR
 ## Limits
 
 - Plain-Jira enforcement is after the fact: the move to Done happens, then Cloture moves it back,
-  usually within seconds (E-006). It doesn't block the move up front.
+  usually within seconds (E-006, E-026). It doesn't block the move up front.
 - Rovo sometimes shows "The request was invalid." beside a fresh review card before you confirm
   it. Confirming still runs the action correctly.
 - The Rovo eval is 10 questions on one live close, not a benchmark.

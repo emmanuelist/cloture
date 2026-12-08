@@ -140,3 +140,17 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:** Supersedes the Track B part of D-019. If the profile's session expires before recording, the user signs in again.
 **Evidence:** user's message in session, 2026-12-07.
 
+
+## D-021 · Submit on 8 December; repo public now · 2026-12-08 · accepted
+**Context:** D-008 kept the repo private until submission, planned for 21 December. The user decided to submit on 8 December and not return to the project until after judging.
+**Decision:** Submit on 8 December. Make the repo public before submitting, so the Try it out link and the README's evidence links resolve for judges. Tag the submitted commit `submission`.
+**Alternatives:** Keep the repo private and share access with judges by invitation (Devpost asks for a public link).
+**Consequences:** Supersedes D-008. Work after the tag is not part of the entry.
+**Evidence:** user's messages in session, 2026-12-07 and 2026-12-08.
+
+## D-022 · Commit author email set to the GitHub no-reply address · 2026-12-08 · accepted
+**Context:** Earlier commits carried a personal email address, which becomes public with the repo.
+**Decision:** Rewrite the author and committer email on every commit to the account's GitHub no-reply address before the repo goes public, and use it for all new commits. A local backup branch keeps the old history and is never pushed.
+**Alternatives:** Publish with the personal address; squash the history (loses the dated record of the build).
+**Consequences:** Every commit hash changed; links pinned to old hashes were re-pinned. Commit dates and messages are unchanged.
+**Evidence:** user's choice in session, 2026-12-07; `git log --format=%ae | sort -u` shows only the no-reply address.
